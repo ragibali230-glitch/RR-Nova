@@ -52,7 +52,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -377,6 +381,7 @@ private fun WholesaleEnquiryCard(categories: List<String>, user: UserProfile?, o
 fun OrdersScreen(
   userProfile: UserProfile?,
   orders: List<TrenzoOrder>,
+  buildWhatsappUrl: (TrenzoOrder) -> String?,
   onEditProfile: () -> Unit,
   onExploreHome: () -> Unit,
   onCopy: (String, String) -> Unit
@@ -473,13 +478,33 @@ fun OrdersScreen(
                 Text("${order.productCode} · Size ${order.size} · ${TrenzoDefaults.formatInr(order.price)}", fontSize = 12.sp, color = TrenzoColors.InkSecondary)
                 Text("${order.customerName} · ${order.mobile}", fontSize = 11.sp, color = TrenzoColors.InkMuted)
                 Spacer(Modifier.height(5.dp))
-                Surface(shape = RoundedCornerShape(6.dp), color = TrenzoColors.SurfaceAlt) {
-                  Text("UTR: ${order.utr}", fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                val bankLabel = when {
+                  order.payerBank.isNotBlank() -> "Bank / Payer: ${order.payerBank}"
+                  order.utr.isNotBlank() -> "UTR: ${order.utr}"
+                  else -> "Mode: ${order.paymentMode}"
+                }
+                Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFFE6F4EA)) {
+                  Text(bankLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF137333), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                 }
               }
             }
             Spacer(Modifier.height(8.dp))
             OrderStepper(order.status)
+            if (order.status == "Awaiting Bank Match") {
+              Text("Final confirmation usually updates within 15–30 minutes after bank verification.", color = Color(0xFF1B5E20), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+            val waUrl = buildWhatsappUrl(order)
+            if (!waUrl.isNullOrBlank()) {
+              Spacer(Modifier.height(8.dp))
+              OutlinedButton(
+                onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(waUrl))) } },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, Color(0xFF1E8E3E))
+              ) {
+                Text("Send Screenshot / Support on WhatsApp", color = Color(0xFF1E8E3E), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+              }
+            }
             if (order.rejectionNote.isNotBlank()) {
               Text("Reason: ${order.rejectionNote}", color = TrenzoColors.Danger, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
             }
@@ -563,15 +588,15 @@ fun AdminScreen(
     item {
       Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         KpiTile("${state.orders.size}", "Total Orders", Modifier.weight(1f))
-        KpiTile("${state.pendingOrdersCount}", "Pending Approvals", Modifier.weight(1f))
+        KpiTile("${state.pendingOrdersCount}", "Awaiting Bank Match", Modifier.weight(1f))
       }
       Spacer(Modifier.height(10.dp))
       Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        KpiTile(TrenzoDefaults.formatInr(state.verifiedRevenue), "Total Revenue", Modifier.weight(1f))
+        KpiTile(TrenzoDefaults.formatInr(state.verifiedRevenue), "Total Revenue (INR)", Modifier.weight(1f))
         KpiTile("${state.products.size}", "Total Products", Modifier.weight(1f))
       }
       Spacer(Modifier.height(10.dp))
-      KpiTile("${state.outOfStockCount}", "Out of Stock Products", Modifier.fillMaxWidth())
+      KpiTile("${state.outOfStockCount}", "Out of Stock", Modifier.fillMaxWidth())
     }
 
     item {
@@ -606,7 +631,7 @@ fun AdminScreen(
             Surface(shape = RoundedCornerShape(14.dp), color = TrenzoColors.Surface, border = BorderStroke(1.dp, TrenzoColors.BorderStrong), modifier = Modifier.fillMaxWidth()) {
               Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("No incoming orders yet", fontWeight = FontWeight.Bold)
-                Text("Place an order from Home to review UTR & screenshot here.", fontSize = 12.sp, color = TrenzoColors.InkSecondary, textAlign = TextAlign.Center)
+                Text("Place an order from Home to match bank entry & update status here.", fontSize = 12.sp, color = TrenzoColors.InkSecondary, textAlign = TextAlign.Center)
               }
             }
           }
@@ -617,7 +642,10 @@ fun AdminScreen(
               onSetStatus = { st, reason -> onSetOrderStatus(order.orderId, st, reason) },
               onSaveTracking = { cr, tid, turl -> onSaveTracking(order.orderId, cr, tid, turl) },
               onViewProof = { onViewProof(order) },
-              onCopyUtr = { clipboard.setText(AnnotatedString(order.utr)) }
+              onCopyUtr = {
+                val copyVal = order.payerBank.ifBlank { order.utr }
+                if (copyVal.isNotBlank()) clipboard.setText(AnnotatedString(copyVal))
+              }
             )
           }
         }
@@ -747,8 +775,13 @@ private fun AdminOrderCard(
 
       Spacer(Modifier.height(8.dp))
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = RoundedCornerShape(6.dp), color = TrenzoColors.SurfaceAlt, modifier = Modifier.clickable(onClick = onCopyUtr)) {
-          Text("UTR: ${order.utr}", fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
+        val payLabel = when {
+          order.payerBank.isNotBlank() -> "Bank/Payer: ${order.payerBank}"
+          order.utr.isNotBlank() -> "UTR: ${order.utr}"
+          else -> order.paymentMode
+        }
+        Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFFE6F4EA), modifier = Modifier.clickable(onClick = onCopyUtr)) {
+          Text(payLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF137333), modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
         }
         if (proofBmp != null) {
           Surface(shape = RoundedCornerShape(8.dp), color = TrenzoColors.SurfaceWarm, border = BorderStroke(1.dp, TrenzoColors.BorderStrong), modifier = Modifier.clickable(onClick = onViewProof)) {
@@ -763,13 +796,13 @@ private fun AdminOrderCard(
       // One-Click Status Actions
       Spacer(Modifier.height(10.dp))
       Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-        Button(onClick = { onSetStatus("Confirmed", "") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Success), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
-          Text("Approve", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Button(onClick = { onSetStatus("Confirmed", "") }, modifier = Modifier.weight(1.4f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Success), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
+          Text("Approve / Verify Paid ✓", fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        Button(onClick = { onSetStatus("Rejected", "UTR / payment screenshot mismatch") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Danger), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
+        Button(onClick = { onSetStatus("Rejected", "Payment entry could not be matched") }, modifier = Modifier.weight(0.8f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Danger), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
           Text("Reject", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        Button(onClick = { onSetStatus("Packed", "") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Gold, contentColor = Color(0xFF1A1205)), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
+        Button(onClick = { onSetStatus("Packed", "") }, modifier = Modifier.weight(0.8f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Gold, contentColor = Color(0xFF1A1205)), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
           Text("Packed", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
       }
@@ -818,6 +851,13 @@ private fun AdminSettingsForm(settings: StoreSettings, onSave: (StoreSettings) -
   var upiId by remember(settings.upiId) { mutableStateOf(settings.upiId) }
   var qrUrl by remember(settings.qrUrl) { mutableStateOf(settings.qrUrl) }
   var adminEmail by remember(settings.adminEmail) { mutableStateOf(settings.adminEmail) }
+  var whatsappEnabled by remember(settings.whatsappEnabled) { mutableStateOf(settings.whatsappEnabled) }
+  var waNum1 by remember(settings.waNum1) { mutableStateOf(settings.waNum1) }
+  var waNum2 by remember(settings.waNum2) { mutableStateOf(settings.waNum2) }
+  var waNum3 by remember(settings.waNum3) { mutableStateOf(settings.waNum3) }
+  var waActiveSlot by remember(settings.waActiveSlot) { mutableStateOf(settings.waActiveSlot.coerceIn(1, 3)) }
+  var razorpayEnabled by remember(settings.razorpayEnabled) { mutableStateOf(settings.razorpayEnabled) }
+  var razorpayKeyId by remember(settings.razorpayKeyId) { mutableStateOf(settings.razorpayKeyId) }
   var bKicker by remember(primary.kicker) { mutableStateOf(primary.kicker) }
   var bTitle by remember(primary.title) { mutableStateOf(primary.title) }
   var bSubtitle by remember(primary.subtitle) { mutableStateOf(primary.subtitle) }
@@ -837,7 +877,7 @@ private fun AdminSettingsForm(settings: StoreSettings, onSave: (StoreSettings) -
           BrandLogo(settings = settings.copy(logoUrl = logoUrl, logoBase64 = logoBase64), modifier = Modifier.size(60.dp).clip(RoundedCornerShape(10.dp)).background(Color.White).padding(4.dp))
           Column(modifier = Modifier.weight(1f)) {
             Text("Live Logo Preview", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            Text("Scales cleanly across Header, Account & Footer.", fontSize = 11.sp, color = TrenzoColors.InkMuted)
+            Text("Updates Splash, Header, Account & Footer.", fontSize = 11.sp, color = TrenzoColors.InkMuted)
             Spacer(Modifier.height(6.dp))
             OutlinedButton(onClick = { logoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
               Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -847,17 +887,69 @@ private fun AdminSettingsForm(settings: StoreSettings, onSave: (StoreSettings) -
           }
         }
       }
-      OutlinedTextField(value = logoUrl, onValueChange = { logoUrl = it }, label = { Text("Logo URL (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+      OutlinedTextField(value = logoUrl, onValueChange = { logoUrl = it }, label = { Text("Logo URL (GDrive auto-converts)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(value = storeName, onValueChange = { storeName = it }, label = { Text("App Name") }, modifier = Modifier.weight(1f), singleLine = true)
         OutlinedTextField(value = tagline, onValueChange = { tagline = it }, label = { Text("Tagline") }, modifier = Modifier.weight(1f), singleLine = true)
       }
 
       HorizontalDivider(color = TrenzoColors.Border)
-      Text("UPI Payment & Admin Access", fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon, fontSize = 14.5.sp)
+      Text("Mode A · Direct UPI Payment", fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon, fontSize = 14.5.sp)
       OutlinedTextField(value = upiId, onValueChange = { upiId = it }, label = { Text("Admin UPI ID") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-      OutlinedTextField(value = qrUrl, onValueChange = { qrUrl = it }, label = { Text("QR Code Image URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+      OutlinedTextField(value = qrUrl, onValueChange = { qrUrl = it }, label = { Text("QR Code URL (GDrive auto-converts)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
       OutlinedTextField(value = adminEmail, onValueChange = { adminEmail = it }, label = { Text("Designated Admin Email") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+
+      HorizontalDivider(color = TrenzoColors.Border)
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text("Mode B · Optional WhatsApp", fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E8E3E), fontSize = 14.sp)
+          Text("Show screenshot / support button with 3 backup numbers.", fontSize = 11.sp, color = TrenzoColors.InkMuted)
+        }
+        Switch(checked = whatsappEnabled, onCheckedChange = { whatsappEnabled = it }, colors = SwitchDefaults.colors(checkedTrackColor = Color(0xFF1E8E3E)))
+      }
+      if (whatsappEnabled) {
+        listOf(
+          Triple(1, "Primary #1", waNum1 to { v: String -> waNum1 = v }),
+          Triple(2, "Backup #2", waNum2 to { v: String -> waNum2 = v }),
+          Triple(3, "Backup #3", waNum3 to { v: String -> waNum3 = v })
+        ).forEach { (slot, label, statePair) ->
+          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            RadioButton(
+              selected = waActiveSlot == slot,
+              onClick = { waActiveSlot = slot },
+              colors = RadioButtonDefaults.colors(selectedColor = Color(0xFF1E8E3E))
+            )
+            OutlinedTextField(
+              value = statePair.first,
+              onValueChange = { statePair.second(it.filter(Char::isDigit).take(12)) },
+              label = { Text("$label ${if (waActiveSlot == slot) "(Active)" else ""}") },
+              placeholder = { Text("91XXXXXXXXXX") },
+              keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+              modifier = Modifier.weight(1f),
+              singleLine = true
+            )
+          }
+        }
+      }
+
+      HorizontalDivider(color = TrenzoColors.Border)
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text("Mode C · Razorpay Gateway", fontWeight = FontWeight.ExtraBold, color = Color(0xFF1D4ED8), fontSize = 14.sp)
+          Text("Toggle online payment gateway option at checkout.", fontSize = 11.sp, color = TrenzoColors.InkMuted)
+        }
+        Switch(checked = razorpayEnabled, onCheckedChange = { razorpayEnabled = it }, colors = SwitchDefaults.colors(checkedTrackColor = Color(0xFF1D4ED8)))
+      }
+      if (razorpayEnabled) {
+        OutlinedTextField(
+          value = razorpayKeyId,
+          onValueChange = { razorpayKeyId = it },
+          label = { Text("Razorpay Key ID") },
+          placeholder = { Text("rzp_live_XXXXXXXXXX") },
+          modifier = Modifier.fillMaxWidth(),
+          singleLine = true
+        )
+      }
 
       HorizontalDivider(color = TrenzoColors.Border)
       Text("Primary Home Banner", fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon, fontSize = 14.5.sp)
@@ -874,11 +966,18 @@ private fun AdminSettingsForm(settings: StoreSettings, onSave: (StoreSettings) -
           onSave(settings.copy(
             storeName = storeName.trim().ifBlank { "RR Nova" },
             tagline = tagline.trim(),
-            logoUrl = logoUrl.trim(),
+            logoUrl = formatImageUrl(logoUrl),
             logoBase64 = logoBase64,
             upiId = upiId.trim(),
-            qrUrl = qrUrl.trim(),
+            qrUrl = formatImageUrl(qrUrl).ifBlank { "./assets/upi-qr.svg" },
             adminEmail = adminEmail.trim(),
+            whatsappEnabled = whatsappEnabled,
+            waNum1 = waNum1.trim(),
+            waNum2 = waNum2.trim(),
+            waNum3 = waNum3.trim(),
+            waActiveSlot = waActiveSlot.coerceIn(1, 3),
+            razorpayEnabled = razorpayEnabled,
+            razorpayKeyId = razorpayKeyId.trim(),
             banners = updatedBanners
           ))
         },

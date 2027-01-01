@@ -51,8 +51,24 @@ data class StoreSettings(
   val qrUrl: String = "./assets/upi-qr.svg",
   val qrBase64: String = "",
   val adminEmail: String = "ragibali230@gmail.com",
+  val whatsappEnabled: Boolean = false,
+  val waNum1: String = "",
+  val waNum2: String = "",
+  val waNum3: String = "",
+  val waActiveSlot: Int = 1,
+  val razorpayEnabled: Boolean = false,
+  val razorpayKeyId: String = "",
   val banners: List<HeroBanner> = TrenzoDefaults.banners
-)
+) {
+  fun activeWhatsappNumber(): String {
+    val raw = when (waActiveSlot) {
+      2 -> waNum2.ifBlank { waNum1.ifBlank { waNum3 } }
+      3 -> waNum3.ifBlank { waNum1.ifBlank { waNum2 } }
+      else -> waNum1.ifBlank { waNum2.ifBlank { waNum3 } }
+    }
+    return raw.filter(Char::isDigit)
+  }
+}
 
 data class TrenzoOrder(
   val orderId: String,
@@ -65,9 +81,11 @@ data class TrenzoOrder(
   val customerName: String,
   val mobile: String,
   val address: String,
-  val utr: String,
-  val screenshotBase64: String,
-  val status: String = "Pending Verification",
+  val payerBank: String = "",
+  val paymentMode: String = "UPI Intent",
+  val utr: String = "",
+  val screenshotBase64: String = "",
+  val status: String = "Awaiting Bank Match",
   val courier: String = "",
   val trackingId: String = "",
   val trackingUrl: String = "",
@@ -104,8 +122,8 @@ object TrenzoDefaults {
     "Nighty"
   )
   val ALL_SIZES = listOf("S", "M", "L", "XL", "XXL", "Free Size")
-  val ORDER_FLOW = listOf("Pending Verification", "Confirmed", "Packed", "Dispatched", "Delivered")
-  val ALL_STATUSES = listOf("Pending Verification", "Confirmed", "Packed", "Dispatched", "Delivered", "Rejected")
+  val ORDER_FLOW = listOf("Awaiting Bank Match", "Confirmed", "Packed", "Dispatched", "Delivered")
+  val ALL_STATUSES = listOf("Awaiting Bank Match", "Confirmed", "Packed", "Dispatched", "Delivered", "Rejected")
   val COURIERS = listOf("Local Delivery", "Shiprocket", "Delhivery", "India Post", "BlueDart", "DTDC", "XpressBees")
 
   const val POLICY_TEXT =
@@ -133,10 +151,10 @@ object TrenzoDefaults {
     HeroBanner(
       id = "bnr-2",
       kicker = "New Arrivals",
-      title = "Ivory Block-Print Plazo Sets",
-      subtitle = "Direct boutique pricing with 100% in-app prepaid UPI checkout.",
-      cta = "Explore Plazo Sets",
-      targetCategory = "Plazo Set",
+      title = "Everyday Tees & Pleated Trousers",
+      subtitle = "Direct boutique pricing with instant UPI intent & calm order receipts.",
+      cta = "Explore T-Shirts",
+      targetCategory = "T-Shirt",
       image = "./assets/product-plazo.jpg"
     )
   )
@@ -158,6 +176,19 @@ object TrenzoDefaults {
     TrenzoProduct(
       id = "p-102",
       code = "RRN-102",
+      title = "Classic Maroon Yoke Daily Kurti",
+      category = "Kurti",
+      price = 699,
+      mrp = 1299,
+      sizes = listOf("S", "M", "L", "XL", "XXL"),
+      inStock = false,
+      fabric = "Rayon Slub",
+      description = "Refined everyday maroon kurti with crisp buttoned placket and minimal antique gold trim. Restocking soon.",
+      image = "./assets/product-kurti-detail.jpg"
+    ),
+    TrenzoProduct(
+      id = "p-103",
+      code = "RRN-103",
       title = "Ivory Gold Block-Print Plazo Set",
       category = "Plazo Set",
       price = 1299,
@@ -169,8 +200,21 @@ object TrenzoDefaults {
       image = "./assets/product-plazo.jpg"
     ),
     TrenzoProduct(
-      id = "p-103",
-      code = "RRN-103",
+      id = "p-104",
+      code = "RRN-104",
+      title = "Festive Cream Zari Plazo Co-Ord",
+      category = "Plazo Set",
+      price = 1499,
+      mrp = 2599,
+      sizes = listOf("M", "L", "XL", "XXL"),
+      inStock = true,
+      fabric = "Cotton-Chanderi Blend",
+      description = "Relaxed festive kurta paired with flowing ivory palazzo trousers for wedding functions and casual elegance.",
+      image = "./assets/product-festive-set.jpg"
+    ),
+    TrenzoProduct(
+      id = "p-105",
+      code = "RRN-105",
       title = "Burgundy Festive Embroidered Suit",
       category = "Suit",
       price = 1899,
@@ -178,25 +222,12 @@ object TrenzoDefaults {
       sizes = listOf("M", "L", "XL", "XXL"),
       inStock = true,
       fabric = "Silk Blend + Organza Dupatta",
-      description = "3-piece festive salwar suit with intricate gold yoke embroidery and sheer scalloped organza dupatta.",
+      description = "3-piece festive salwar suit with intricate gold yoke embroidery and a sheer scalloped organza dupatta.",
       image = "./assets/product-suit.jpg"
     ),
     TrenzoProduct(
-      id = "p-104",
-      code = "RRN-104",
-      title = "Heritage Zari Silk Festive Set",
-      category = "Suit",
-      price = 2199,
-      mrp = 3799,
-      sizes = listOf("M", "L", "XL", "XXL"),
-      inStock = true,
-      fabric = "Chanderi Silk Blend",
-      description = "Statement festive maroon kurta set with woven border detail and shimmering cream-gold sheer dupatta.",
-      image = "./assets/product-festive-set.jpg"
-    ),
-    TrenzoProduct(
-      id = "p-105",
-      code = "RRN-105",
+      id = "p-106",
+      code = "RRN-106",
       title = "Sheer Organza Gold Buti Dupatta",
       category = "Dupatta",
       price = 549,
@@ -208,8 +239,8 @@ object TrenzoDefaults {
       image = "./assets/product-dupatta.jpg"
     ),
     TrenzoProduct(
-      id = "p-106",
-      code = "RRN-106",
+      id = "p-107",
+      code = "RRN-107",
       title = "Nova Essential Relaxed Cotton T-Shirt",
       category = "T-Shirt",
       price = 499,
@@ -221,8 +252,21 @@ object TrenzoDefaults {
       image = "./assets/product-kurti-detail.jpg"
     ),
     TrenzoProduct(
-      id = "p-107",
-      code = "RRN-107",
+      id = "p-108",
+      code = "RRN-108",
+      title = "Classic Maroon Oversized Crew T-Shirt",
+      category = "T-Shirt",
+      price = 599,
+      mrp = 1099,
+      sizes = listOf("S", "M", "L", "XL", "XXL"),
+      inStock = true,
+      fabric = "220 GSM French Terry Cotton",
+      description = "Rich maroon drop-shoulder crew neck T-shirt with durable ribbed collar and breathable streetwear finish.",
+      image = "./assets/product-kurti.jpg"
+    ),
+    TrenzoProduct(
+      id = "p-109",
+      code = "RRN-109",
       title = "Tailored Wide-Leg Pleated Trousers",
       category = "Pant / Trousers",
       price = 899,
@@ -230,12 +274,25 @@ object TrenzoDefaults {
       sizes = listOf("S", "M", "L", "XL", "XXL"),
       inStock = true,
       fabric = "Breathable Cotton Twill",
-      description = "Versatile high-waist ivory pleated trousers with side pockets and relaxed tapered hem.",
+      description = "Versatile high-waist ivory pleated trousers with deep side pockets and crisp tailored fall.",
       image = "./assets/product-plazo.jpg"
     ),
     TrenzoProduct(
-      id = "p-108",
-      code = "RRN-108",
+      id = "p-110",
+      code = "RRN-110",
+      title = "Everyday Tapered Comfort Pant",
+      category = "Pant / Trousers",
+      price = 749,
+      mrp = 1399,
+      sizes = listOf("S", "M", "L", "XL", "XXL"),
+      inStock = true,
+      fabric = "Stretch Cotton Blend",
+      description = "Clean ankle-length comfort pant designed to pair effortlessly with Kurtis, shirts, and casual tees.",
+      image = "./assets/product-nighty.jpg"
+    ),
+    TrenzoProduct(
+      id = "p-111",
+      code = "RRN-111",
       title = "Soft Ivory Lounge Cotton Nighty",
       category = "Nighty",
       price = 649,
@@ -245,19 +302,6 @@ object TrenzoDefaults {
       fabric = "100% Combed Cotton",
       description = "Relaxed-fit breathable printed cotton nighty designed for effortless comfort across warm Indian nights.",
       image = "./assets/product-nighty.jpg"
-    ),
-    TrenzoProduct(
-      id = "p-109",
-      code = "RRN-109",
-      title = "Classic Maroon Yoke Daily Kurti",
-      category = "Kurti",
-      price = 699,
-      mrp = 1299,
-      sizes = listOf("S", "M", "L", "XL", "XXL"),
-      inStock = false,
-      fabric = "Rayon Slub",
-      description = "Refined everyday maroon kurti with crisp buttoned placket and minimal antique gold trim. Restocking soon.",
-      image = "./assets/product-kurti-detail.jpg"
     )
   )
 
@@ -278,6 +322,23 @@ object TrenzoDefaults {
   }
 
   fun formatInr(amount: Int): String = "₹" + String.format(java.util.Locale.forLanguageTag("en-IN"), "%,d", amount)
+}
+
+private val GDRIVE_FILE_REGEX = Regex("""drive\.google\.com/file/d/([a-zA-Z0-9_-]+)""", RegexOption.IGNORE_CASE)
+private val GDRIVE_ID_REGEX = Regex("""drive\.google\.com/(?:open|uc)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)""", RegexOption.IGNORE_CASE)
+
+/** Auto-converts Google Drive share links into direct lh3 image URLs. */
+fun formatImageUrl(rawUrl: String): String {
+  val url = rawUrl.trim()
+  if (url.isEmpty()) return ""
+  if (url.startsWith("./") || url.startsWith("data:image/")) return url
+  GDRIVE_FILE_REGEX.find(url)?.groupValues?.getOrNull(1)?.let { id ->
+    return "https://lh3.googleusercontent.com/d/$id"
+  }
+  GDRIVE_ID_REGEX.find(url)?.groupValues?.getOrNull(1)?.let { id ->
+    return "https://lh3.googleusercontent.com/d/$id"
+  }
+  return if (url.startsWith("https://") || url.startsWith("http://")) url else ""
 }
 
 fun encodeUriToBase64Jpeg(context: Context, uri: Uri, maxSide: Int = 720): String? {
@@ -347,7 +408,8 @@ fun TrenzoOrder.toJson(): JSONObject = JSONObject().apply {
   put("orderId", orderId); put("productId", productId); put("productCode", productCode)
   put("productTitle", productTitle); put("productImage", productImage); put("size", size)
   put("price", price); put("customerName", customerName); put("mobile", mobile)
-  put("address", address); put("utr", utr); put("screenshotBase64", screenshotBase64)
+  put("address", address); put("payerBank", payerBank); put("paymentMode", paymentMode)
+  put("utr", utr); put("screenshotBase64", screenshotBase64)
   put("status", status); put("courier", courier); put("trackingId", trackingId)
   put("trackingUrl", trackingUrl); put("rejectionNote", rejectionNote)
   put("createdAtMillis", createdAtMillis)
@@ -357,8 +419,10 @@ fun JSONObject.toTrenzoOrder(): TrenzoOrder = TrenzoOrder(
   orderId = optString("orderId"), productId = optString("productId"), productCode = optString("productCode"),
   productTitle = optString("productTitle"), productImage = optString("productImage", "./assets/product-kurti.jpg"),
   size = optString("size", "M"), price = optInt("price", 0), customerName = optString("customerName"),
-  mobile = optString("mobile"), address = optString("address"), utr = optString("utr"),
-  screenshotBase64 = optString("screenshotBase64"), status = optString("status", "Pending Verification"),
+  mobile = optString("mobile"), address = optString("address"),
+  payerBank = optString("payerBank"), paymentMode = optString("paymentMode", "UPI Intent"),
+  utr = optString("utr"), screenshotBase64 = optString("screenshotBase64"),
+  status = optString("status", "Awaiting Bank Match"),
   courier = optString("courier"), trackingId = optString("trackingId"), trackingUrl = optString("trackingUrl"),
   rejectionNote = optString("rejectionNote"), createdAtMillis = optLong("createdAtMillis", System.currentTimeMillis())
 )

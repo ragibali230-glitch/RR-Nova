@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 class TrenzoRepository(context: Context) {
-  private val prefs = context.getSharedPreferences("rrnova_store_prefs_v2", Context.MODE_PRIVATE)
+  private val prefs = context.getSharedPreferences("rrnova_store_prefs_v3", Context.MODE_PRIVATE)
 
   fun loadProducts(): List<TrenzoProduct> {
     val raw = prefs.getString(KEY_PRODUCTS, null) ?: return TrenzoDefaults.products
@@ -107,6 +107,13 @@ class TrenzoRepository(context: Context) {
         qrUrl = obj.optString("qrUrl", "./assets/upi-qr.svg"),
         qrBase64 = obj.optString("qrBase64", ""),
         adminEmail = obj.optString("adminEmail", "ragibali230@gmail.com"),
+        whatsappEnabled = obj.optBoolean("whatsappEnabled", false),
+        waNum1 = obj.optString("waNum1", ""),
+        waNum2 = obj.optString("waNum2", ""),
+        waNum3 = obj.optString("waNum3", ""),
+        waActiveSlot = obj.optInt("waActiveSlot", 1).coerceIn(1, 3),
+        razorpayEnabled = obj.optBoolean("razorpayEnabled", false),
+        razorpayKeyId = obj.optString("razorpayKeyId", ""),
         banners = banners
       )
     }.getOrElse { StoreSettings() }
@@ -124,6 +131,13 @@ class TrenzoRepository(context: Context) {
       put("qrUrl", settings.qrUrl)
       put("qrBase64", settings.qrBase64)
       put("adminEmail", settings.adminEmail)
+      put("whatsappEnabled", settings.whatsappEnabled)
+      put("waNum1", settings.waNum1)
+      put("waNum2", settings.waNum2)
+      put("waNum3", settings.waNum3)
+      put("waActiveSlot", settings.waActiveSlot.coerceIn(1, 3))
+      put("razorpayEnabled", settings.razorpayEnabled)
+      put("razorpayKeyId", settings.razorpayKeyId)
       put("banners", arr)
     }
     prefs.edit().putString(KEY_SETTINGS, obj.toString()).apply()

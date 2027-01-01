@@ -9,6 +9,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -80,12 +83,14 @@ import com.example.trenzo.ProductDetailDialog
 import com.example.trenzo.ProductEditorDialog
 import com.example.trenzo.SettingsDialog
 import com.example.trenzo.SizeChartDialog
+import com.example.trenzo.SplashScreenOverlay
 import com.example.trenzo.TrenzoColors
 import com.example.trenzo.TrenzoOrder
 import com.example.trenzo.TrenzoProduct
 import com.example.trenzo.TrenzoTab
 import com.example.trenzo.TrenzoTheme
 import com.example.trenzo.TrenzoViewModel
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -117,6 +122,12 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
   var proofOrder by remember { mutableStateOf<TrenzoOrder?>(null) }
   var editingProduct by remember { mutableStateOf<TrenzoProduct?>(null) }
   var showAddProduct by remember { mutableStateOf(false) }
+  var showSplash by remember { mutableStateOf(true) }
+
+  LaunchedEffect(Unit) {
+    delay(1200)
+    showSplash = false
+  }
 
   LaunchedEffect(state.toastMessage) {
     val msg = state.toastMessage
@@ -128,6 +139,7 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
 
   BackHandler(enabled = state.activeTab != TrenzoTab.HOME) { vm.setTab(TrenzoTab.HOME) }
 
+  Box(modifier = Modifier.fillMaxSize()) {
   Scaffold(
     containerColor = TrenzoColors.Bg,
     snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -263,6 +275,7 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
         TrenzoTab.ORDERS -> OrdersScreen(
           userProfile = state.userProfile,
           orders = state.orders,
+          buildWhatsappUrl = vm::buildWhatsappUrl,
           onEditProfile = { showSettings = true },
           onExploreHome = { vm.setTab(TrenzoTab.HOME) },
           onCopy = { value, label -> clipboard.setText(AnnotatedString(value)); vm.showToast("$label: $value") }
@@ -307,10 +320,18 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
       size = sz,
       userProfile = state.userProfile,
       settings = state.settings,
+      upiIntentUrl = vm.buildUpiIntentUrl(prod.price, "Order ${prod.code}"),
       onCopyUpi = { upi -> clipboard.setText(AnnotatedString(upi)); vm.showToast("UPI ID copied: $upi") },
+      onOpenUpiApp = { url ->
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+          .onFailure { vm.showToast("No UPI app detected — scan QR or copy UPI ID.") }
+      },
+      onOpenRazorpay = {
+        vm.showToast("Razorpay Key ready (${state.settings.razorpayKeyId.take(12)}...). Complete entry below.")
+      },
       onDismiss = { checkoutTarget = null },
-      onSubmitOrder = { name, mobile, address, utr, shot ->
-        val created = vm.placeOrder(prod, sz, name, mobile, address, utr, shot)
+      onSubmitOrder = { name, mobile, address, payerBank, paymentMode ->
+        val created = vm.placeOrder(prod, sz, name, mobile, address, payerBank, paymentMode)
         checkoutTarget = null
         placedOrder = created
       }
@@ -318,7 +339,16 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
   }
 
   placedOrder?.let { order ->
-    OrderSuccessDialog(order = order, onViewOrders = { placedOrder = null; vm.setTab(TrenzoTab.ORDERS) }, onDismiss = { placedOrder = null })
+    OrderSuccessDialog(
+      order = order,
+      whatsappUrl = vm.buildWhatsappUrl(order),
+      onOpenWhatsapp = { url ->
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+          .onFailure { vm.showToast("Could not open WhatsApp.") }
+      },
+      onViewOrders = { placedOrder = null; vm.setTab(TrenzoTab.ORDERS) },
+      onDismiss = { placedOrder = null }
+    )
   }
 
   if (showSettings) {
@@ -347,5 +377,13 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
       onSave = { item, isEdit -> vm.saveProduct(item, isEdit); showAddProduct = false; editingProduct = null },
       onDismiss = { showAddProduct = false; editingProduct = null }
     )
+  }
+
+  AnimatedVisibility(
+    visible = showSplash,
+    exit = fadeOut(animationSpec = tween(420))
+  ) {
+    SplashScreenOverlay(settings = state.settings)
+  }
   }
 }

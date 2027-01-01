@@ -1971,3 +1971,238 @@ a {
   text-transform: uppercase;
 }
 
+/* ---------- Cinematic Glowing Splash Screen ---------- */
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #64101F 0%, #2C0810 52%, #14080A 100%);
+  color: #FFF9EE;
+  text-align: center;
+  padding: 24px;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.splash-overlay.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-logo-wrap {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.splash-glow-ring {
+  position: absolute;
+  inset: -12px;
+  border-radius: 36px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.55) 0%, rgba(212, 175, 55, 0.14) 55%, transparent 74%);
+  animation: novaGlowPulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes novaGlowPulse {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.16); opacity: 1; }
+}
+
+.splash-logo {
+  position: relative;
+  z-index: 2;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 22px;
+  filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.55));
+}
+
+.splash-title {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #F5E0A3;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.splash-tagline {
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #E2C67C;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+/* ---------- Calm Reassuring Digital Receipt & Status ---------- */
+.status-awaiting {
+  background: #E6F4EA;
+  color: #137333;
+  border: 1px solid #B7DFC2;
+}
+
+.receipt-card {
+  background: linear-gradient(180deg, #F1FAF4 0%, #FFFFFF 100%);
+  border: 1.5px solid #9BD4AC;
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.receipt-check {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #137333;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(19, 115, 51, 0.28);
+}
+
+.receipt-headline {
+  font-size: 17px;
+  font-weight: 800;
+  color: #137333;
+  margin: 0 0 6px;
+}
+
+.receipt-order-id {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--maroon);
+  letter-spacing: 0.05em;
+  margin: 4px 0 10px;
+}
+
+.receipt-rows {
+  text-align: left;
+  background: #FFFFFF;
+  border: 1px solid #D8E9DD;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.receipt-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.receipt-rows .k {
+  color: var(--ink-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.receipt-rows .v {
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+}
+
+.receipt-note {
+  font-size: 12px;
+  color: #1B5E31;
+  background: #E6F4EA;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------- UPI Intent & Optional WhatsApp / Razorpay Buttons ---------- */
+.btn-upi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--maroon);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-top: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: #1FA855;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 800;
+  margin-top: 10px;
+}
+
+.btn-razorpay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: #1B365D;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  margin-top: 8px;
+}
+
+.wa-radio-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.wa-radio-btn {
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.wa-radio-btn.active {
+  background: #E6F4EA;
+  border-color: #1FA855;
+  color: #137333;
+}
+
+

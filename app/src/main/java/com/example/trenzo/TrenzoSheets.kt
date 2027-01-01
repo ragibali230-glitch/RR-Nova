@@ -181,29 +181,30 @@ fun CheckoutDialog(
   size: String,
   userProfile: UserProfile?,
   settings: StoreSettings,
+  upiIntentUrl: String,
   onCopyUpi: (String) -> Unit,
+  onOpenUpiApp: (String) -> Unit,
+  onOpenRazorpay: () -> Unit,
   onDismiss: () -> Unit,
-  onSubmitOrder: (String, String, String, String, String) -> Unit
+  onSubmitOrder: (customerName: String, mobile: String, address: String, payerBank: String, paymentMode: String) -> Unit
 ) {
-  val context = LocalContext.current
   var customerName by remember { mutableStateOf(userProfile?.fullName ?: "") }
   var mobile by remember { mutableStateOf(userProfile?.mobile ?: "") }
   var address by remember { mutableStateOf(userProfile?.address ?: "") }
-  var utr by remember { mutableStateOf("") }
-  var proofBase64 by remember { mutableStateOf("") }
+  var payerBank by remember { mutableStateOf("") }
+  var paymentMode by remember { mutableStateOf("UPI Intent") }
   var policyChecked by remember { mutableStateOf(false) }
   var errorText by remember { mutableStateOf<String?>(null) }
 
-  val proofBitmap = remember(proofBase64) { decodeBase64Bitmap(proofBase64)?.asImageBitmap() }
-  val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-    if (uri != null) encodeUriToBase64Jpeg(context, uri)?.let { proofBase64 = it }
-  }
+  val customQrUrl = remember(settings.qrUrl) { formatImageUrl(settings.qrUrl) }
+  val hasCustomQr = settings.qrBase64.isNotBlank() ||
+    (customQrUrl.startsWith("https://") || customQrUrl.startsWith("http://"))
 
   Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
     Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 20.dp), shape = RoundedCornerShape(22.dp), color = TrenzoColors.Bg) {
       Column {
         Row(modifier = Modifier.fillMaxWidth().background(Color.White).padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-          Text("In-App Prepaid Checkout", fontWeight = FontWeight.ExtraBold, fontSize = 15.5.sp)
+          Text("Fast Prepaid Checkout", fontWeight = FontWeight.ExtraBold, fontSize = 15.5.sp)
           IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = "Close") }
         }
         HorizontalDivider(color = TrenzoColors.Border)
@@ -223,10 +224,29 @@ fun CheckoutDialog(
             Column(modifier = Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
               Text("STEP 1 · PAY ${TrenzoDefaults.formatInr(product.price)} VIA UPI", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon, letterSpacing = 0.8.sp)
               Spacer(Modifier.height(10.dp))
-              TrenzoQrPlaceholder(modifier = Modifier.size(164.dp))
-              Spacer(Modifier.height(10.dp))
-              Text("Scan with GPay / PhonePe / Paytm or pay to:", fontSize = 11.5.sp, color = TrenzoColors.InkSecondary)
+
+              Button(
+                onClick = {
+                  paymentMode = "UPI Intent"
+                  onOpenUpiApp(upiIntentUrl)
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("pay_upi_intent_button"),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF137333), contentColor = Color.White)
+              ) {
+                Text("Pay ${TrenzoDefaults.formatInr(product.price)} via UPI App →", fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp)
+              }
               Spacer(Modifier.height(6.dp))
+              Text("Opens GPay, PhonePe, Paytm or BHIM directly", fontSize = 10.5.sp, color = TrenzoColors.InkMuted)
+
+              Spacer(Modifier.height(10.dp))
+              if (hasCustomQr) {
+                val qrSource = if (settings.qrBase64.isNotBlank()) "data:image/jpeg;base64,${settings.qrBase64}" else customQrUrl
+                TrenzoImage(source = qrSource, contentDescription = "UPI QR code", modifier = Modifier.size(152.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.dp, TrenzoColors.BorderStrong, RoundedCornerShape(12.dp)))
+              } else {
+                TrenzoQrPlaceholder(modifier = Modifier.size(152.dp))
+              }
+              Spacer(Modifier.height(10.dp))
               Surface(shape = RoundedCornerShape(50), color = Color.White, border = BorderStroke(1.dp, TrenzoColors.BorderStrong)) {
                 Row(modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                   Text(settings.upiId, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp)
@@ -234,6 +254,21 @@ fun CheckoutDialog(
                   Button(onClick = { onCopyUpi(settings.upiId) }, shape = RoundedCornerShape(50), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Maroon), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
                     Text("Copy", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                   }
+                }
+              }
+
+              if (settings.razorpayEnabled && settings.razorpayKeyId.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(
+                  onClick = {
+                    paymentMode = "Razorpay Gateway"
+                    onOpenRazorpay()
+                  },
+                  modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                  shape = RoundedCornerShape(12.dp),
+                  border = BorderStroke(1.5.dp, Color(0xFF1D4ED8))
+                ) {
+                  Text("Pay Online (Razorpay Ready)", color = Color(0xFF1D4ED8), fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp)
                 }
               }
             }
@@ -250,31 +285,16 @@ fun CheckoutDialog(
           OutlinedTextField(value = mobile, onValueChange = { mobile = it.filter(Char::isDigit).take(10) }, label = { Text("10-Digit Mobile Number *") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(), singleLine = true)
           OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text("Full Address (Pincode & Landmark) *") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
-          Text("STEP 3 · PAYMENT PROOF", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon)
-          OutlinedTextField(value = utr, onValueChange = { utr = it.filter(Char::isDigit).take(12) }, label = { Text("12-Digit UTR / Transaction ID *") }, supportingText = { Text("${utr.length}/12 digits") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(), singleLine = true)
-
-          if (proofBitmap == null) {
-            Surface(
-              modifier = Modifier.fillMaxWidth().clickable { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-              shape = RoundedCornerShape(14.dp),
-              color = TrenzoColors.MaroonSoft,
-              border = BorderStroke(1.5.dp, TrenzoColors.MaroonBorder)
-            ) {
-              Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.UploadFile, contentDescription = null, tint = TrenzoColors.Maroon, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.height(4.dp))
-                Text("Upload Payment Proof Screenshot *", color = TrenzoColors.Maroon, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text("JPG or PNG showing Amount & 12-digit UTR", color = TrenzoColors.InkMuted, fontSize = 11.sp)
-              }
-            }
-          } else {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-              Image(bitmap = proofBitmap, contentDescription = "Payment screenshot preview", modifier = Modifier.heightIn(max = 170.dp).clip(RoundedCornerShape(12.dp)).border(1.dp, TrenzoColors.BorderStrong, RoundedCornerShape(12.dp)))
-              IconButton(onClick = { proofBase64 = "" }, modifier = Modifier.align(Alignment.TopEnd).background(TrenzoColors.Danger, CircleShape)) {
-                Icon(Icons.Default.Close, contentDescription = "Remove screenshot", tint = Color.White)
-              }
-            }
-          }
+          Text("STEP 3 · PAYMENT CONFIRMATION", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon)
+          OutlinedTextField(
+            value = payerBank,
+            onValueChange = { payerBank = it },
+            label = { Text("Payer / Bank Name *") },
+            placeholder = { Text("e.g. Rahul Kumar / SBI") },
+            supportingText = { Text("No heavy screenshot upload required — helps quick bank match.") },
+            modifier = Modifier.fillMaxWidth().testTag("payer_bank_input"),
+            singleLine = true
+          )
 
           Surface(shape = RoundedCornerShape(12.dp), color = TrenzoColors.GoldSoft, border = BorderStroke(1.dp, TrenzoColors.GoldLight), modifier = Modifier.fillMaxWidth().clickable { policyChecked = !policyChecked }) {
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.Top) {
@@ -291,17 +311,16 @@ fun CheckoutDialog(
                 customerName.trim().length < 2 -> "Please enter your real full name."
                 mobile.length != 10 -> "Please enter a valid 10-digit mobile number."
                 address.trim().length < 10 -> "Please enter full delivery address with pincode & landmark."
-                utr.length != 12 -> "Please enter exact 12-digit UTR / Transaction ID."
-                proofBase64.isBlank() -> "Please upload your payment proof screenshot."
+                payerBank.trim().length < 2 -> "Please enter payer / bank name (e.g. Rahul Kumar / SBI)."
                 else -> null
               }
-              if (errorText == null) onSubmitOrder(customerName, mobile, address, utr, proofBase64)
+              if (errorText == null) onSubmitOrder(customerName, mobile, address, payerBank, paymentMode)
             },
             enabled = policyChecked,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("submit_order_button"),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Maroon)
-          ) { Text("Place Prepaid Order · ${TrenzoDefaults.formatInr(product.price)}", fontWeight = FontWeight.ExtraBold) }
+          ) { Text("Confirm Order · ${TrenzoDefaults.formatInr(product.price)}", fontWeight = FontWeight.ExtraBold) }
         }
       }
     }
@@ -309,24 +328,77 @@ fun CheckoutDialog(
 }
 
 @Composable
-fun OrderSuccessDialog(order: TrenzoOrder, onViewOrders: () -> Unit, onDismiss: () -> Unit) {
+fun OrderSuccessDialog(
+  order: TrenzoOrder,
+  whatsappUrl: String?,
+  onOpenWhatsapp: (String) -> Unit,
+  onViewOrders: () -> Unit,
+  onDismiss: () -> Unit
+) {
+  val dateLabel = remember(order.createdAtMillis) {
+    java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.ENGLISH).format(java.util.Date(order.createdAtMillis))
+  }
   Dialog(onDismissRequest = onDismiss) {
-    Surface(shape = RoundedCornerShape(22.dp), color = Color.White) {
-      Column(modifier = Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = TrenzoColors.Success, modifier = Modifier.size(56.dp))
+    Surface(shape = RoundedCornerShape(22.dp), color = Color.White, border = BorderStroke(1.5.dp, Color(0xFFA7D7B5))) {
+      Column(modifier = Modifier.padding(20.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+          modifier = Modifier.size(56.dp).clip(CircleShape).background(Color(0xFFE6F4EA)),
+          contentAlignment = Alignment.Center
+        ) {
+          Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF137333), modifier = Modifier.size(34.dp))
+        }
         Spacer(Modifier.height(10.dp))
-        Text("ORDER ID", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TrenzoColors.InkMuted, letterSpacing = 1.sp)
+        Text("Order Placed & Payment Entry Received ✓", fontSize = 15.5.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF137333), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
         Text(order.orderId, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         StatusBadge(order.status)
+        Spacer(Modifier.height(14.dp))
+
+        Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFF3FBF5), border = BorderStroke(1.dp, Color(0xFFC8E6CE)), modifier = Modifier.fillMaxWidth()) {
+          Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            ReceiptRow("Date", dateLabel)
+            ReceiptRow("Customer", "${order.customerName} (${order.mobile})")
+            ReceiptRow("Item", "${order.productCode} · Size ${order.size}")
+            ReceiptRow("Amount", TrenzoDefaults.formatInr(order.price))
+            ReceiptRow("Bank / Payer", order.payerBank.ifBlank { order.utr })
+            ReceiptRow("Address", order.address)
+          }
+        }
         Spacer(Modifier.height(12.dp))
-        Text("We received your UTR ${order.utr} and payment screenshot. Live verification & courier tracking will appear in your Orders tab.", fontSize = 12.5.sp, color = TrenzoColors.InkSecondary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(18.dp))
+        Text(
+          "Final confirmation usually updates within 15–30 minutes after bank verification.",
+          fontSize = 12.sp,
+          color = Color(0xFF1B5E20),
+          fontWeight = FontWeight.Medium,
+          textAlign = TextAlign.Center,
+          lineHeight = 16.sp
+        )
+        if (!whatsappUrl.isNullOrBlank()) {
+          Spacer(Modifier.height(12.dp))
+          Button(
+            onClick = { onOpenWhatsapp(whatsappUrl) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E8E3E), contentColor = Color.White)
+          ) {
+            Text("Send Screenshot on WhatsApp", fontWeight = FontWeight.Bold)
+          }
+        }
+        Spacer(Modifier.height(10.dp))
         Button(onClick = onViewOrders, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Maroon)) {
           Text("View My Orders", fontWeight = FontWeight.Bold)
         }
       }
     }
+  }
+}
+
+@Composable
+private fun ReceiptRow(label: String, value: String) {
+  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+    Text(label, fontSize = 11.5.sp, color = TrenzoColors.InkMuted, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(86.dp))
+    Text(value, fontSize = 11.5.sp, color = TrenzoColors.Ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
   }
 }
 
@@ -459,7 +531,13 @@ fun ProductEditorDialog(
             }
           }
           OutlinedTextField(value = fabric, onValueChange = { fabric = it }, label = { Text("Fabric") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-          OutlinedTextField(value = image, onValueChange = { image = it }, label = { Text("Image URL or upload below") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+          OutlinedTextField(
+            value = image,
+            onValueChange = { image = it },
+            label = { Text("Image URL (GDrive auto-converts)") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+          )
           OutlinedButton(onClick = { imgPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
@@ -482,7 +560,7 @@ fun ProductEditorDialog(
                 price = price.toIntOrNull() ?: 0, mrp = mrp.toIntOrNull() ?: 0,
                 sizes = sizes.toList().ifEmpty { TrenzoDefaults.ALL_SIZES },
                 inStock = inStock, fabric = fabric.trim(), description = description.trim(),
-                image = image.trim().ifBlank { "./assets/product-kurti.jpg" }, videoUrl = videoUrl.trim()
+                image = formatImageUrl(image).ifBlank { "./assets/product-kurti.jpg" }, videoUrl = videoUrl.trim()
               )
               onSave(item, isEdit)
             },

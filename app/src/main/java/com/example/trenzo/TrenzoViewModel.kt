@@ -34,10 +34,11 @@ data class TrenzoUiState(
         u.email.equals(settings.adminEmail, ignoreCase = true)
     }
 
-  val pendingOrdersCount: Int get() = orders.count { it.status == "Pending Verification" }
+  val pendingOrdersCount: Int
+    get() = orders.count { it.status == "Awaiting Bank Match" || it.status == "Pending Verification" }
   val verifiedRevenue: Int
     get() = orders
-      .filter { it.status != "Rejected" && it.status != "Pending Verification" }
+      .filter { it.status != "Rejected" && it.status != "Awaiting Bank Match" && it.status != "Pending Verification" }
       .sumOf { it.price }
   val outOfStockCount: Int get() = products.count { !it.inStock }
 }
@@ -117,8 +118,10 @@ class TrenzoViewModel(application: Application) : AndroidViewModel(application) 
     customerName: String,
     mobile: String,
     address: String,
-    utr: String,
-    screenshotBase64: String
+    payerBank: String,
+    paymentMode: String = "UPI Intent",
+    utr: String = "",
+    screenshotBase64: String = ""
   ): TrenzoOrder {
     val updatedProfile = (_uiState.value.userProfile ?: UserProfile()).copy(
       fullName = customerName.trim(),
@@ -139,14 +142,42 @@ class TrenzoViewModel(application: Application) : AndroidViewModel(application) 
       customerName = customerName.trim(),
       mobile = mobile.trim(),
       address = address.trim(),
+      payerBank = payerBank.trim(),
+      paymentMode = paymentMode,
       utr = utr.trim(),
       screenshotBase64 = screenshotBase64,
-      status = "Pending Verification"
+      status = "Awaiting Bank Match"
     )
     val updated = listOf(order) + currentOrders
     repo.saveOrders(updated)
     _uiState.update { it.copy(orders = updated, userProfile = updatedProfile) }
     return order
+  }
+
+  fun buildUpiIntentUrl(amount: Int, note: String = ""): String {
+    val s = _uiState.value.settings
+    val pa = android.net.Uri.encode(s.upiId.trim())
+    val pn = android.net.Uri.encode(s.storeName.trim().ifBlank { "RR Nova" })
+    val tn = if (note.isNotBlank()) "&tn=${android.net.Uri.encode(note)}" else ""
+    return "upi://pay?pa=$pa&pn=$pn&am=$amount&cu=INR$tn"
+  }
+
+  fun buildWhatsappUrl(order: TrenzoOrder): String? {
+    val s = _uiState.value.settings
+    if (!s.whatsappEnabled) return null
+    val num = s.activeWhatsappNumber()
+    if (num.length < 10) return null
+    val fullPhone = if (num.length == 10) "91$num" else num
+    val msg = buildString {
+      append("Hi ${s.storeName}, I just placed an order!\n")
+      append("Order ID: ${order.orderId}\n")
+      append("Name: ${order.customerName}\n")
+      append("Item: ${order.productTitle} (Size ${order.size})\n")
+      append("Amount: ₹${order.price}\n")
+      if (order.payerBank.isNotBlank()) append("Payer/Bank: ${order.payerBank}\n")
+      append("Sending payment screenshot for quick verification.")
+    }
+    return "https://wa.me/$fullPhone?text=${android.net.Uri.encode(msg)}"
   }
 
   fun submitEnquiry(name: String, phone: String, qty: Int, category: String, notes: String) {

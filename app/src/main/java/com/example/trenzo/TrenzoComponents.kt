@@ -4,6 +4,12 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -45,9 +51,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -55,6 +63,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,7 +82,8 @@ private object TrenzoBitmapCache {
   }
 }
 
-private suspend fun loadTrenzoBitmap(context: Context, source: String): Bitmap? {
+private suspend fun loadTrenzoBitmap(context: Context, rawSource: String): Bitmap? {
+  val source = formatImageUrl(rawSource).ifBlank { rawSource.trim() }
   if (source.isBlank()) return null
   TrenzoBitmapCache.get(source)?.let { return it }
   return withContext(Dispatchers.IO) {
@@ -106,6 +116,7 @@ fun BrandLogo(
   val customBmp = androidx.compose.runtime.remember(settings.logoBase64) {
     if (settings.logoBase64.isNotBlank()) decodeBase64Bitmap(settings.logoBase64)?.asImageBitmap() else null
   }
+  val resolvedLogoUrl = androidx.compose.runtime.remember(settings.logoUrl) { formatImageUrl(settings.logoUrl) }
   when {
     customBmp != null -> Image(
       bitmap = customBmp,
@@ -113,8 +124,8 @@ fun BrandLogo(
       modifier = modifier,
       contentScale = ContentScale.Fit
     )
-    settings.logoUrl.startsWith("https://") || settings.logoUrl.startsWith("http://") || settings.logoUrl.startsWith("data:image/") -> TrenzoImage(
-      source = settings.logoUrl,
+    resolvedLogoUrl.startsWith("https://") || resolvedLogoUrl.startsWith("http://") || resolvedLogoUrl.startsWith("data:image/") -> TrenzoImage(
+      source = resolvedLogoUrl,
       contentDescription = "${settings.storeName} logo",
       modifier = modifier,
       contentScale = ContentScale.Fit
@@ -125,6 +136,100 @@ fun BrandLogo(
       modifier = modifier,
       contentScale = ContentScale.Fit
     )
+  }
+}
+
+@Composable
+fun SplashScreenOverlay(settings: StoreSettings) {
+  val pulse = rememberInfiniteTransition(label = "novaGlow")
+  val glowScale by pulse.animateFloat(
+    initialValue = 0.94f,
+    targetValue = 1.12f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+      repeatMode = RepeatMode.Reverse
+    ),
+    label = "glowScale"
+  )
+  val glowAlpha by pulse.animateFloat(
+    initialValue = 0.35f,
+    targetValue = 0.78f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+      repeatMode = RepeatMode.Reverse
+    ),
+    label = "glowAlpha"
+  )
+
+  Box(
+    modifier = Modifier
+      .fillMaxSize()
+      .background(
+        Brush.radialGradient(
+          colors = listOf(Color(0xFF6B1322), Color(0xFF28070D), Color(0xFF12080A))
+        )
+      ),
+    contentAlignment = Alignment.Center
+  ) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+      Box(contentAlignment = Alignment.Center) {
+        Box(
+          modifier = Modifier
+            .size(164.dp)
+            .scale(glowScale)
+            .clip(CircleShape)
+            .background(
+              Brush.radialGradient(
+                colors = listOf(
+                  TrenzoColors.GoldLight.copy(alpha = glowAlpha),
+                  TrenzoColors.Gold.copy(alpha = glowAlpha * 0.28f),
+                  Color.Transparent
+                )
+              )
+            )
+        )
+        Surface(
+          shape = RoundedCornerShape(28.dp),
+          color = Color(0xFF570E17),
+          border = BorderStroke(1.5.dp, TrenzoColors.GoldLight.copy(alpha = 0.7f)),
+          shadowElevation = 14.dp,
+          modifier = Modifier.size(104.dp)
+        ) {
+          BrandLogo(
+            settings = settings,
+            modifier = Modifier
+              .fillMaxSize()
+              .padding(8.dp)
+              .clip(RoundedCornerShape(22.dp))
+          )
+        }
+      }
+      Spacer(Modifier.height(22.dp))
+      Text(
+        text = settings.storeName,
+        fontSize = 30.sp,
+        fontWeight = FontWeight.ExtraBold,
+        fontFamily = FontFamily.Serif,
+        color = Color(0xFFFFF8EC),
+        letterSpacing = 3.sp
+      )
+      Spacer(Modifier.height(4.dp))
+      Text(
+        text = settings.tagline.uppercase(),
+        fontSize = 11.5.sp,
+        fontWeight = FontWeight.Bold,
+        color = TrenzoColors.GoldLight,
+        letterSpacing = 2.4.sp
+      )
+      Spacer(Modifier.height(26.dp))
+      Box(
+        modifier = Modifier
+          .width(84.dp)
+          .height(2.5.dp)
+          .clip(RoundedCornerShape(50))
+          .background(TrenzoColors.GoldLight.copy(alpha = glowAlpha))
+      )
+    }
   }
 }
 
@@ -420,13 +525,14 @@ fun ProductCard(
 @Composable
 fun StatusBadge(status: String) {
   val (bg, fg) = when (status) {
+    "Awaiting Bank Match", "Pending Verification" -> Color(0xFFE6F4EA) to Color(0xFF137333)
     "Confirmed" -> TrenzoColors.InfoBg to TrenzoColors.Info
     "Packed" -> TrenzoColors.GoldSoft to TrenzoColors.GoldDeep
     "Dispatched" -> TrenzoColors.MaroonSoft to TrenzoColors.Maroon
     "Delivered" -> TrenzoColors.SuccessBg to TrenzoColors.Success
     "In Stock" -> TrenzoColors.SuccessBg to TrenzoColors.Success
     "Rejected", "Out of Stock" -> TrenzoColors.DangerBg to TrenzoColors.Danger
-    else -> TrenzoColors.WarningBg to TrenzoColors.Warning
+    else -> Color(0xFFE6F4EA) to Color(0xFF137333)
   }
   Surface(shape = RoundedCornerShape(50), color = bg) {
     Text(
@@ -459,7 +565,7 @@ fun OrderStepper(status: String) {
   }
 
   val activeIdx = TrenzoDefaults.ORDER_FLOW.indexOf(status).coerceAtLeast(0)
-  val shortLabels = listOf("Pending", "Confirmed", "Packed", "Dispatched", "Delivered")
+  val shortLabels = listOf("Received", "Confirmed", "Packed", "Dispatched", "Delivered")
   Row(
     modifier = Modifier
       .fillMaxWidth()

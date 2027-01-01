@@ -1,4 +1,4 @@
-const CACHE_NAME = "rrnova-pwa-v2";
+const CACHE_NAME = "rrnova-pwa-v3";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
