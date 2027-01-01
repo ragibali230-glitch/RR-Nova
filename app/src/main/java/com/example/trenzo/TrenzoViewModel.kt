@@ -22,6 +22,8 @@ data class TrenzoUiState(
   val selectedCategory: String = "All",
   val searchQuery: String = "",
   val demoAdminEnabled: Boolean = false,
+  val wishlistIds: Set<String> = emptySet(),
+  val cartItems: List<CartItem> = emptyList(),
   val toastMessage: String? = null
 ) {
   val isAdminAuthorized: Boolean
@@ -41,6 +43,8 @@ data class TrenzoUiState(
       .filter { it.status != "Rejected" && it.status != "Awaiting Bank Match" && it.status != "Pending Verification" }
       .sumOf { it.price }
   val outOfStockCount: Int get() = products.count { !it.inStock }
+  val wishlistCount: Int get() = wishlistIds.count { id -> products.any { it.id == id } }
+  val cartCount: Int get() = cartItems.sumOf { it.qty }
 }
 
 class TrenzoViewModel(application: Application) : AndroidViewModel(application) {
@@ -54,7 +58,9 @@ class TrenzoViewModel(application: Application) : AndroidViewModel(application) 
       enquiries = repo.loadEnquiries(),
       settings = repo.loadSettings(),
       userProfile = repo.loadUserProfile(),
-      demoAdminEnabled = repo.isDemoAdmin()
+      demoAdminEnabled = repo.isDemoAdmin(),
+      wishlistIds = repo.loadWishlistIds(),
+      cartItems = repo.loadCartItems()
     )
   )
   val uiState: StateFlow<TrenzoUiState> = _uiState.asStateFlow()
@@ -238,6 +244,53 @@ class TrenzoViewModel(application: Application) : AndroidViewModel(application) 
   fun saveSettings(settings: StoreSettings) {
     repo.saveSettings(settings)
     _uiState.update { it.copy(settings = settings, toastMessage = "Branding & settings updated!") }
+  }
+
+  fun toggleWishlist(productId: String) {
+    val current = _uiState.value.wishlistIds
+    val added = !current.contains(productId)
+    val updated = if (added) current + productId else current - productId
+    repo.saveWishlistIds(updated)
+    _uiState.update {
+      it.copy(
+        wishlistIds = updated,
+        toastMessage = if (added) "Saved to Wishlist." else "Removed from Wishlist."
+      )
+    }
+  }
+
+  fun addToCart(product: TrenzoProduct, size: String) {
+    val current = _uiState.value.cartItems.toMutableList()
+    val idx = current.indexOfFirst { it.productId == product.id && it.size == size }
+    if (idx >= 0) {
+      current[idx] = current[idx].copy(qty = (current[idx].qty + 1).coerceAtMost(20))
+    } else {
+      current.add(CartItem(productId = product.id, size = size, qty = 1))
+    }
+    repo.saveCartItems(current)
+    _uiState.update { it.copy(cartItems = current, toastMessage = "Added ${product.code} ($size) to Bag.") }
+  }
+
+  fun updateCartQty(index: Int, delta: Int) {
+    val current = _uiState.value.cartItems.toMutableList()
+    if (index !in current.indices) return
+    val nextQty = current[index].qty + delta
+    if (nextQty <= 0) current.removeAt(index) else current[index] = current[index].copy(qty = nextQty.coerceAtMost(20))
+    repo.saveCartItems(current)
+    _uiState.update { it.copy(cartItems = current) }
+  }
+
+  fun removeCartItem(index: Int) {
+    val current = _uiState.value.cartItems.toMutableList()
+    if (index !in current.indices) return
+    current.removeAt(index)
+    repo.saveCartItems(current)
+    _uiState.update { it.copy(cartItems = current, toastMessage = "Removed item from Bag.") }
+  }
+
+  fun clearCart() {
+    repo.saveCartItems(emptyList())
+    _uiState.update { it.copy(cartItems = emptyList()) }
   }
 
   fun resetCatalog() {

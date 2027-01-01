@@ -103,6 +103,12 @@ data class BulkEnquiry(
   val createdAtMillis: Long = System.currentTimeMillis()
 )
 
+data class CartItem(
+  val productId: String,
+  val size: String,
+  val qty: Int = 1
+)
+
 data class SizeChartRow(
   val size: String,
   val chest: String,
@@ -181,9 +187,9 @@ object TrenzoDefaults {
       price = 699,
       mrp = 1299,
       sizes = listOf("S", "M", "L", "XL", "XXL"),
-      inStock = false,
+      inStock = true,
       fabric = "Rayon Slub",
-      description = "Refined everyday maroon kurti with crisp buttoned placket and minimal antique gold trim. Restocking soon.",
+      description = "Refined everyday maroon kurti with crisp buttoned placket and minimal antique gold trim for office & casual wear.",
       image = "./assets/product-kurti-detail.jpg"
     ),
     TrenzoProduct(
@@ -209,7 +215,7 @@ object TrenzoDefaults {
       sizes = listOf("M", "L", "XL", "XXL"),
       inStock = true,
       fabric = "Cotton-Chanderi Blend",
-      description = "Relaxed festive kurta paired with flowing ivory palazzo trousers for wedding functions and casual elegance.",
+      description = "Embroidered maroon kurta set paired with wide palazzo bottoms and shimmering cream-gold sheer dupatta.",
       image = "./assets/product-festive-set.jpg"
     ),
     TrenzoProduct(
@@ -228,6 +234,19 @@ object TrenzoDefaults {
     TrenzoProduct(
       id = "p-106",
       code = "RRN-106",
+      title = "Heritage Zari Silk Festive Suit",
+      category = "Suit",
+      price = 2199,
+      mrp = 3799,
+      sizes = listOf("M", "L", "XL", "XXL"),
+      inStock = true,
+      fabric = "Chanderi Silk Blend",
+      description = "Statement festive maroon kurta suit with woven border detail and champagne gold sheer organza dupatta.",
+      image = "./assets/product-festive-set.jpg"
+    ),
+    TrenzoProduct(
+      id = "p-107",
+      code = "RRN-107",
       title = "Sheer Organza Gold Buti Dupatta",
       category = "Dupatta",
       price = 549,
@@ -239,69 +258,95 @@ object TrenzoDefaults {
       image = "./assets/product-dupatta.jpg"
     ),
     TrenzoProduct(
-      id = "p-107",
-      code = "RRN-107",
-      title = "Nova Essential Relaxed Cotton T-Shirt",
+      id = "p-108",
+      code = "RRN-108",
+      title = "Wine Zari Border Festive Dupatta",
+      category = "Dupatta",
+      price = 649,
+      mrp = 1199,
+      sizes = listOf("Free Size"),
+      inStock = true,
+      fabric = "Tissue Organza (2.5m)",
+      description = "Gracefully draped deep burgundy festive dupatta edged with fine zari scallop trim for bridal & festive suits.",
+      image = "./assets/product-suit.jpg"
+    ),
+    TrenzoProduct(
+      id = "p-109",
+      code = "RRN-109",
+      title = "Nova Ivory Oversized Cotton T-Shirt",
       category = "T-Shirt",
       price = 499,
       mrp = 999,
       sizes = listOf("S", "M", "L", "XL", "XXL"),
       inStock = true,
-      fabric = "100% Combed Bio-Wash Cotton",
-      description = "Crisp everyday tailored tee crafted for soft all-day comfort and clean modern drape.",
-      image = "./assets/product-kurti-detail.jpg"
+      fabric = "220 GSM Combed Cotton",
+      description = "Crisp heavyweight ivory oversized streetwear tee crafted for structured drop-shoulder fit and breathable comfort.",
+      image = "./assets/product-tshirt-oversized.jpg"
     ),
     TrenzoProduct(
-      id = "p-108",
-      code = "RRN-108",
-      title = "Classic Maroon Oversized Crew T-Shirt",
+      id = "p-110",
+      code = "RRN-110",
+      title = "Classic Maroon Drop-Shoulder T-Shirt",
       category = "T-Shirt",
       price = 599,
       mrp = 1099,
       sizes = listOf("S", "M", "L", "XL", "XXL"),
       inStock = true,
-      fabric = "220 GSM French Terry Cotton",
-      description = "Rich maroon drop-shoulder crew neck T-shirt with durable ribbed collar and breathable streetwear finish.",
-      image = "./assets/product-kurti.jpg"
+      fabric = "240 GSM French Terry Cotton",
+      description = "Rich deep maroon relaxed crewneck T-shirt with durable ribbed collar and effortless modern everyday drape.",
+      image = "./assets/product-tshirt-maroon.jpg"
     ),
     TrenzoProduct(
-      id = "p-109",
-      code = "RRN-109",
-      title = "Tailored Wide-Leg Pleated Trousers",
+      id = "p-111",
+      code = "RRN-111",
+      title = "Tailored Beige Wide-Leg Pleated Trousers",
       category = "Pant / Trousers",
       price = 899,
       mrp = 1599,
       sizes = listOf("S", "M", "L", "XL", "XXL"),
       inStock = true,
       fabric = "Breathable Cotton Twill",
-      description = "Versatile high-waist ivory pleated trousers with deep side pockets and crisp tailored fall.",
-      image = "./assets/product-plazo.jpg"
+      description = "High-waisted beige pleated wide-leg trousers with tailored front creases, side pockets, and crisp drape.",
+      image = "./assets/product-trousers-pleated.jpg"
     ),
     TrenzoProduct(
-      id = "p-110",
-      code = "RRN-110",
-      title = "Everyday Tapered Comfort Pant",
+      id = "p-112",
+      code = "RRN-112",
+      title = "Charcoal Tapered Utility Cargo Pants",
       category = "Pant / Trousers",
-      price = 749,
-      mrp = 1399,
+      price = 949,
+      mrp = 1699,
       sizes = listOf("S", "M", "L", "XL", "XXL"),
       inStock = true,
-      fabric = "Stretch Cotton Blend",
-      description = "Clean ankle-length comfort pant designed to pair effortlessly with Kurtis, shirts, and casual tees.",
-      image = "./assets/product-nighty.jpg"
+      fabric = "Stretch Cotton Ripstop",
+      description = "Modern charcoal black tapered cargo trousers featuring dual flap utility pockets and comfortable mid-high rise.",
+      image = "./assets/product-trousers-cargo.jpg"
     ),
     TrenzoProduct(
-      id = "p-111",
-      code = "RRN-111",
-      title = "Soft Ivory Lounge Cotton Nighty",
+      id = "p-113",
+      code = "RRN-113",
+      title = "Soft Ivory Paisley Cotton Nighty",
       category = "Nighty",
       price = 649,
       mrp = 1099,
       sizes = listOf("M", "L", "XL", "XXL", "Free Size"),
       inStock = true,
       fabric = "100% Combed Cotton",
-      description = "Relaxed-fit breathable printed cotton nighty designed for effortless comfort across warm Indian nights.",
+      description = "Relaxed-fit breathable gold paisley printed cotton nighty designed for effortless comfort across warm Indian nights.",
       image = "./assets/product-nighty.jpg"
+    ),
+    TrenzoProduct(
+      id = "p-114",
+      code = "RRN-114",
+      title = "Airy Block-Print Lounge Nighty Set",
+      category = "Nighty",
+      price = 749,
+      mrp = 1299,
+      sizes = listOf("M", "L", "XL", "XXL", "Free Size"),
+      inStock = false,
+      fabric = "Pure Mulmul Cotton",
+      description = "Feather-light breathable ivory loungewear set with relaxed straight silhouette. Restocking soon.",
+      image = "./assets/product-plazo.jpg"
     )
   )
 
@@ -310,9 +355,10 @@ object TrenzoDefaults {
     "Plazo Set" -> "./assets/product-plazo.jpg"
     "Suit" -> "./assets/product-suit.jpg"
     "Dupatta" -> "./assets/product-dupatta.jpg"
+    "T-Shirt" -> "./assets/product-tshirt-oversized.jpg"
+    "Pant / Trousers" -> "./assets/product-trousers-pleated.jpg"
     "Nighty" -> "./assets/product-nighty.jpg"
-    "T-Shirt" -> "./assets/product-kurti-detail.jpg"
-    "Pant / Trousers" -> "./assets/product-plazo.jpg"
+    "Wholesale", "Wholesale / Bulk" -> "./assets/product-wholesale-rack.jpg"
     else -> ""
   }
 
@@ -436,4 +482,16 @@ fun JSONObject.toBulkEnquiry(): BulkEnquiry = BulkEnquiry(
   id = optString("id"), name = optString("name"), phone = optString("phone"),
   qty = optInt("qty", 10), category = optString("category", "Mixed Catalog"),
   notes = optString("notes"), createdAtMillis = optLong("createdAtMillis", System.currentTimeMillis())
+)
+
+fun CartItem.toJson(): JSONObject = JSONObject().apply {
+  put("productId", productId)
+  put("size", size)
+  put("qty", qty.coerceAtLeast(1))
+}
+
+fun JSONObject.toCartItem(): CartItem = CartItem(
+  productId = optString("productId"),
+  size = optString("size", "M"),
+  qty = optInt("qty", 1).coerceAtLeast(1)
 )

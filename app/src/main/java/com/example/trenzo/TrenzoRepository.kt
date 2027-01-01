@@ -5,7 +5,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 class TrenzoRepository(context: Context) {
-  private val prefs = context.getSharedPreferences("rrnova_store_prefs_v3", Context.MODE_PRIVATE)
+  private val prefs = context.getSharedPreferences("rrnova_store_prefs_v4", Context.MODE_PRIVATE)
+  private val legacyV3 = context.getSharedPreferences("rrnova_store_prefs_v3", Context.MODE_PRIVATE)
 
   fun loadProducts(): List<TrenzoProduct> {
     val raw = prefs.getString(KEY_PRODUCTS, null) ?: return TrenzoDefaults.products
@@ -34,7 +35,7 @@ class TrenzoRepository(context: Context) {
   }
 
   fun loadOrders(): List<TrenzoOrder> {
-    val raw = prefs.getString(KEY_ORDERS, null) ?: return emptyList()
+    val raw = prefs.getString(KEY_ORDERS, null) ?: legacyV3.getString(KEY_ORDERS, null) ?: return emptyList()
     return runCatching {
       val arr = JSONArray(raw)
       List(arr.length()) { arr.getJSONObject(it).toTrenzoOrder() }
@@ -48,7 +49,7 @@ class TrenzoRepository(context: Context) {
   }
 
   fun loadEnquiries(): List<BulkEnquiry> {
-    val raw = prefs.getString(KEY_ENQUIRIES, null) ?: return emptyList()
+    val raw = prefs.getString(KEY_ENQUIRIES, null) ?: legacyV3.getString(KEY_ENQUIRIES, null) ?: return emptyList()
     return runCatching {
       val arr = JSONArray(raw)
       List(arr.length()) { arr.getJSONObject(it).toBulkEnquiry() }
@@ -62,7 +63,7 @@ class TrenzoRepository(context: Context) {
   }
 
   fun loadUserProfile(): UserProfile? {
-    val raw = prefs.getString(KEY_USER, null) ?: return null
+    val raw = prefs.getString(KEY_USER, null) ?: legacyV3.getString(KEY_USER, null) ?: return null
     return runCatching {
       val obj = JSONObject(raw)
       UserProfile(
@@ -143,14 +144,42 @@ class TrenzoRepository(context: Context) {
     prefs.edit().putString(KEY_SETTINGS, obj.toString()).apply()
   }
 
-  fun isDemoAdmin(): Boolean = prefs.getBoolean(KEY_DEMO_ADMIN, false)
+  fun isDemoAdmin(): Boolean =
+    if (prefs.contains(KEY_DEMO_ADMIN)) prefs.getBoolean(KEY_DEMO_ADMIN, false)
+    else legacyV3.getBoolean(KEY_DEMO_ADMIN, false)
 
   fun setDemoAdmin(enabled: Boolean) {
     prefs.edit().putBoolean(KEY_DEMO_ADMIN, enabled).apply()
   }
 
+  fun loadWishlistIds(): Set<String> {
+    val raw = prefs.getString(KEY_WISHLIST, null) ?: return emptySet()
+    return runCatching {
+      val arr = JSONArray(raw)
+      buildSet { for (i in 0 until arr.length()) add(arr.getString(i)) }
+    }.getOrElse { emptySet() }
+  }
+
+  fun saveWishlistIds(ids: Set<String>) {
+    prefs.edit().putString(KEY_WISHLIST, JSONArray(ids.toList()).toString()).apply()
+  }
+
+  fun loadCartItems(): List<CartItem> {
+    val raw = prefs.getString(KEY_CART, null) ?: return emptyList()
+    return runCatching {
+      val arr = JSONArray(raw)
+      List(arr.length()) { arr.getJSONObject(it).toCartItem() }
+    }.getOrElse { emptyList() }
+  }
+
+  fun saveCartItems(items: List<CartItem>) {
+    val arr = JSONArray()
+    items.forEach { arr.put(it.toJson()) }
+    prefs.edit().putString(KEY_CART, arr.toString()).apply()
+  }
+
   fun nextOrderId(existingOrders: List<TrenzoOrder>): String {
-    var seq = prefs.getInt(KEY_ORDER_SEQ, 1041) + 1
+    var seq = prefs.getInt(KEY_ORDER_SEQ, legacyV3.getInt(KEY_ORDER_SEQ, 1041)) + 1
     while (existingOrders.any { it.orderId == "RRN-$seq" }) seq += 1
     prefs.edit().putInt(KEY_ORDER_SEQ, seq).apply()
     return "RRN-$seq"
@@ -165,5 +194,7 @@ class TrenzoRepository(context: Context) {
     private const val KEY_SETTINGS = "settings"
     private const val KEY_DEMO_ADMIN = "demo_admin"
     private const val KEY_ORDER_SEQ = "order_seq"
+    private const val KEY_WISHLIST = "wishlist_ids"
+    private const val KEY_CART = "cart_items"
   }
 }

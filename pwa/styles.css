@@ -1980,7 +1980,7 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at center, #64101F 0%, #2C0810 52%, #14080A 100%);
+  background: radial-gradient(circle at center, #4E0E23 0%, #3B0A1A 48%, #16040A 100%);
   color: #FFF9EE;
   text-align: center;
   padding: 24px;
@@ -2007,7 +2007,7 @@ a {
   position: absolute;
   inset: -12px;
   border-radius: 36px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.55) 0%, rgba(212, 175, 55, 0.14) 55%, transparent 74%);
+  background: radial-gradient(circle, rgba(245, 215, 110, 0.58) 0%, rgba(212, 175, 55, 0.16) 55%, transparent 74%);
   animation: novaGlowPulse 1.2s ease-in-out infinite alternate;
 }
 
@@ -2205,4 +2205,116 @@ a {
   color: #137333;
 }
 
+/* ---------- Header Count Badges, Wishlist Heart, Cart Bag & Wholesale Rack ---------- */
+.header-count-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #3B0A1A;
+  color: #F5D76E;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  border: 1.5px solid #FFFFFF;
+}
 
+.wish-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  color: var(--ink-secondary);
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+
+.wish-btn:active { transform: scale(0.92); }
+.wish-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
+.wish-btn.active { color: #B42318; border-color: #F5C2C0; background: #FFF5F5; }
+.wish-btn.active svg { fill: #B42318; }
+
+.detail-hero img,
+.hero-card img,
+.cat-bubble-ring img,
+.admin-prod-row img,
+.order-thumb {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.wholesale-showcase {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+
+.mini-list-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+}
+
+.mini-list-item img {
+  width: 58px;
+  height: 76px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.qty-stepper button {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--maroon);
+}
+
+.qty-stepper span {
+  min-width: 26px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.detail-footer-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+}
+
+.cat-bubble-ring.wholesale-img {
+  padding: 2px;
+  background: linear-gradient(135deg, #3B0A1A, #D4AF37);
+}

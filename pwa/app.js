@@ -10,15 +10,20 @@
   "use strict";
 
   const STORAGE_KEYS = {
-    products: "rrnova_products_v3",
-    categories: "rrnova_categories_v3",
-    orders: "rrnova_orders_v3",
-    settings: "rrnova_settings_v3",
-    enquiries: "rrnova_enquiries_v3",
-    user: "rrnova_user_v3",
-    demoAdmin: "rrnova_demo_admin_v3",
-    orderSeq: "rrnova_order_seq_v3"
+    products: "rrnova_products_v4",
+    categories: "rrnova_categories_v4",
+    orders: "rrnova_orders_v4",
+    settings: "rrnova_settings_v4",
+    enquiries: "rrnova_enquiries_v4",
+    user: "rrnova_user_v4",
+    demoAdmin: "rrnova_demo_admin_v4",
+    orderSeq: "rrnova_order_seq_v4",
+    wishlist: "rrnova_wishlist_v4",
+    cart: "rrnova_cart_v4"
   };
+
+  const PLACEHOLDER_IMG = "./assets/product-placeholder.svg";
+  const IMG_ERR = `onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}';"`;
 
   const DEFAULT_CATEGORIES = [
     "Kurti",
@@ -85,6 +90,7 @@
   };
 
   const DEFAULT_PRODUCTS = [
+    // Kurti (2 distinct ethnic kurti model photos)
     {
       id: "p-101", code: "RRN-101", title: "Royal Maroon Zari Straight Kurti", category: "Kurti",
       price: 799, mrp: 1499, sizes: ["S", "M", "L", "XL", "XXL"], inStock: true,
@@ -94,11 +100,12 @@
     },
     {
       id: "p-102", code: "RRN-102", title: "Classic Maroon Yoke Daily Kurti", category: "Kurti",
-      price: 699, mrp: 1299, sizes: ["S", "M", "L", "XL", "XXL"], inStock: false,
+      price: 699, mrp: 1299, sizes: ["S", "M", "L", "XL", "XXL"], inStock: true,
       fabric: "Rayon Slub",
-      description: "Refined everyday maroon kurti with crisp buttoned placket and minimal antique gold trim. Restocking soon.",
+      description: "Refined everyday maroon kurti with crisp buttoned placket and minimal antique gold trim for office & casual wear.",
       image: "./assets/product-kurti-detail.jpg", videoUrl: ""
     },
+    // Plazo Set (2 distinct plazo suit model photos)
     {
       id: "p-103", code: "RRN-103", title: "Ivory Gold Block-Print Plazo Set", category: "Plazo Set",
       price: 1299, mrp: 2299, sizes: ["S", "M", "L", "XL", "XXL"], inStock: true,
@@ -110,9 +117,10 @@
       id: "p-104", code: "RRN-104", title: "Festive Cream Zari Plazo Co-Ord", category: "Plazo Set",
       price: 1499, mrp: 2599, sizes: ["M", "L", "XL", "XXL"], inStock: true,
       fabric: "Cotton-Chanderi Blend",
-      description: "Relaxed festive kurta paired with flowing ivory palazzo trousers for wedding functions and casual elegance.",
+      description: "Embroidered maroon kurta set paired with wide palazzo bottoms and shimmering cream-gold sheer dupatta.",
       image: "./assets/product-festive-set.jpg", videoUrl: ""
     },
+    // Suit (2 distinct festive salwar suit model photos)
     {
       id: "p-105", code: "RRN-105", title: "Burgundy Festive Embroidered Suit", category: "Suit",
       price: 1899, mrp: 3299, sizes: ["M", "L", "XL", "XXL"], inStock: true,
@@ -121,46 +129,71 @@
       image: "./assets/product-suit.jpg", videoUrl: ""
     },
     {
-      id: "p-106", code: "RRN-106", title: "Sheer Organza Gold Buti Dupatta", category: "Dupatta",
+      id: "p-106", code: "RRN-106", title: "Heritage Zari Silk Festive Suit", category: "Suit",
+      price: 2199, mrp: 3799, sizes: ["M", "L", "XL", "XXL"], inStock: true,
+      fabric: "Chanderi Silk Blend",
+      description: "Statement festive maroon kurta suit with woven border detail and champagne gold sheer organza dupatta.",
+      image: "./assets/product-festive-set.jpg", videoUrl: ""
+    },
+    // Dupatta (2 distinct draped dupatta model photos)
+    {
+      id: "p-107", code: "RRN-107", title: "Sheer Organza Gold Buti Dupatta", category: "Dupatta",
       price: 549, mrp: 999, sizes: ["Free Size"], inStock: true,
       fabric: "Soft Organza (2.25m)",
       description: "Lightweight wine-rose organza dupatta finished with antique gold embroidered border and woven buti accents.",
       image: "./assets/product-dupatta.jpg", videoUrl: ""
     },
     {
-      id: "p-107", code: "RRN-107", title: "Nova Essential Relaxed Cotton T-Shirt", category: "T-Shirt",
+      id: "p-108", code: "RRN-108", title: "Wine Zari Border Festive Dupatta", category: "Dupatta",
+      price: 649, mrp: 1199, sizes: ["Free Size"], inStock: true,
+      fabric: "Tissue Organza (2.5m)",
+      description: "Gracefully draped deep burgundy festive dupatta edged with fine zari scallop trim for bridal & festive suits.",
+      image: "./assets/product-suit.jpg", videoUrl: ""
+    },
+    // T-Shirt (2 BRAND NEW real streetwear T-shirt model photos!)
+    {
+      id: "p-109", code: "RRN-109", title: "Nova Ivory Oversized Cotton T-Shirt", category: "T-Shirt",
       price: 499, mrp: 999, sizes: ["S", "M", "L", "XL", "XXL"], inStock: true,
-      fabric: "100% Combed Bio-Wash Cotton",
-      description: "Crisp everyday tailored tee crafted for soft all-day comfort and clean modern drape.",
-      image: "./assets/product-kurti-detail.jpg", videoUrl: ""
+      fabric: "220 GSM Combed Cotton",
+      description: "Crisp heavyweight ivory oversized streetwear tee crafted for structured drop-shoulder fit and breathable comfort.",
+      image: "./assets/product-tshirt-oversized.jpg", videoUrl: ""
     },
     {
-      id: "p-108", code: "RRN-108", title: "Classic Maroon Oversized Crew T-Shirt", category: "T-Shirt",
+      id: "p-110", code: "RRN-110", title: "Classic Maroon Drop-Shoulder T-Shirt", category: "T-Shirt",
       price: 599, mrp: 1099, sizes: ["S", "M", "L", "XL", "XXL"], inStock: true,
-      fabric: "220 GSM French Terry Cotton",
-      description: "Rich maroon drop-shoulder crew neck T-shirt with durable ribbed collar and breathable streetwear finish.",
-      image: "./assets/product-kurti.jpg", videoUrl: ""
+      fabric: "240 GSM French Terry Cotton",
+      description: "Rich deep maroon relaxed crewneck T-shirt with durable ribbed collar and effortless modern everyday drape.",
+      image: "./assets/product-tshirt-maroon.jpg", videoUrl: ""
     },
+    // Pant / Trousers (2 BRAND NEW real tailored trousers & cargo model photos!)
     {
-      id: "p-109", code: "RRN-109", title: "Tailored Wide-Leg Pleated Trousers", category: "Pant / Trousers",
+      id: "p-111", code: "RRN-111", title: "Tailored Beige Wide-Leg Pleated Trousers", category: "Pant / Trousers",
       price: 899, mrp: 1599, sizes: ["S", "M", "L", "XL", "XXL"], inStock: true,
       fabric: "Breathable Cotton Twill",
-      description: "Versatile high-waist ivory pleated trousers with deep side pockets and crisp tailored fall.",
-      image: "./assets/product-plazo.jpg", videoUrl: ""
+      description: "High-waisted beige pleated wide-leg trousers with tailored front creases, side pockets, and crisp drape.",
+      image: "./assets/product-trousers-pleated.jpg", videoUrl: ""
     },
     {
-      id: "p-110", code: "RRN-110", title: "Everyday Tapered Comfort Pant", category: "Pant / Trousers",
-      price: 749, mrp: 1399, sizes: ["S", "M", "L", "XL", "XXL"], inStock: true,
-      fabric: "Stretch Cotton Blend",
-      description: "Clean ankle-length comfort pant designed to pair effortlessly with Kurtis, shirts, and casual tees.",
-      image: "./assets/product-nighty.jpg", videoUrl: ""
+      id: "p-112", code: "RRN-112", title: "Charcoal Tapered Utility Cargo Pants", category: "Pant / Trousers",
+      price: 949, mrp: 1699, sizes: ["S", "M", "L", "XL", "XXL"], inStock: true,
+      fabric: "Stretch Cotton Ripstop",
+      description: "Modern charcoal black tapered cargo trousers featuring dual flap utility pockets and comfortable mid-high rise.",
+      image: "./assets/product-trousers-cargo.jpg", videoUrl: ""
     },
+    // Nighty (2 loungewear / cotton nighty photos)
     {
-      id: "p-111", code: "RRN-111", title: "Soft Ivory Lounge Cotton Nighty", category: "Nighty",
+      id: "p-113", code: "RRN-113", title: "Soft Ivory Paisley Cotton Nighty", category: "Nighty",
       price: 649, mrp: 1099, sizes: ["M", "L", "XL", "XXL", "Free Size"], inStock: true,
       fabric: "100% Combed Cotton",
-      description: "Relaxed-fit breathable printed cotton nighty designed for effortless comfort across warm Indian nights.",
+      description: "Relaxed-fit breathable gold paisley printed cotton nighty designed for effortless comfort across warm Indian nights.",
       image: "./assets/product-nighty.jpg", videoUrl: ""
+    },
+    {
+      id: "p-114", code: "RRN-114", title: "Airy Block-Print Lounge Nighty Set", category: "Nighty",
+      price: 749, mrp: 1299, sizes: ["M", "L", "XL", "XXL", "Free Size"], inStock: false,
+      fabric: "Pure Mulmul Cotton",
+      description: "Feather-light breathable ivory loungewear set with relaxed straight silhouette. Restocking soon.",
+      image: "./assets/product-plazo.jpg", videoUrl: ""
     }
   ];
 
@@ -355,8 +388,9 @@
       "Suit": "./assets/product-suit.jpg",
       "Dupatta": "./assets/product-dupatta.jpg",
       "Nighty": "./assets/product-nighty.jpg",
-      "T-Shirt": "./assets/product-kurti-detail.jpg",
-      "Pant / Trousers": "./assets/product-plazo.jpg"
+      "T-Shirt": "./assets/product-tshirt-oversized.jpg",
+      "Pant / Trousers": "./assets/product-trousers-pleated.jpg",
+      "Wholesale": "./assets/product-wholesale-rack.jpg"
     };
     return map[cat] || "";
   }
@@ -366,15 +400,17 @@
     return ((parts[0] && parts[0][0]) || "R").toUpperCase() + ((parts[1] && parts[1][0]) || "").toUpperCase();
   }
 
-  // ---------- App State ----------
+  // ---------- App State (with smooth migration from v3 orders/user) ----------
   const state = {
-    products: readStorage(STORAGE_KEYS.products, null) || DEFAULT_PRODUCTS,
+    products: readStorage(STORAGE_KEYS.products, null) || [...DEFAULT_PRODUCTS],
     categories: readStorage(STORAGE_KEYS.categories, null) || [...DEFAULT_CATEGORIES],
-    orders: readStorage(STORAGE_KEYS.orders, []),
+    orders: readStorage(STORAGE_KEYS.orders, null) || readStorage("rrnova_orders_v3", []),
     settings: { ...DEFAULT_SETTINGS, ...(readStorage(STORAGE_KEYS.settings, {}) || {}) },
-    enquiries: readStorage(STORAGE_KEYS.enquiries, []),
-    userProfile: readStorage(STORAGE_KEYS.user, null),
-    demoAdmin: Boolean(readStorage(STORAGE_KEYS.demoAdmin, false)),
+    enquiries: readStorage(STORAGE_KEYS.enquiries, null) || readStorage("rrnova_enquiries_v3", []),
+    userProfile: readStorage(STORAGE_KEYS.user, null) || readStorage("rrnova_user_v3", null),
+    demoAdmin: Boolean(readStorage(STORAGE_KEYS.demoAdmin, null) ?? readStorage("rrnova_demo_admin_v3", false)),
+    wishlistIds: readStorage(STORAGE_KEYS.wishlist, []),
+    cartItems: readStorage(STORAGE_KEYS.cart, []),
     activeTab: "home",
     selectedCategory: "All",
     searchQuery: "",
@@ -394,6 +430,23 @@
   function saveSettings() { writeStorage(STORAGE_KEYS.settings, state.settings); }
   function saveEnquiries() { writeStorage(STORAGE_KEYS.enquiries, state.enquiries); }
   function saveUserProfile() { writeStorage(STORAGE_KEYS.user, state.userProfile); }
+  function saveWishlist() { writeStorage(STORAGE_KEYS.wishlist, state.wishlistIds); syncHeaderBadges(); }
+  function saveCart() { writeStorage(STORAGE_KEYS.cart, state.cartItems); syncHeaderBadges(); }
+
+  function syncHeaderBadges() {
+    const wishBadge = document.getElementById("wishlistCountBadge");
+    if (wishBadge) {
+      const wc = state.wishlistIds.length;
+      wishBadge.textContent = String(wc);
+      wishBadge.classList.toggle("hidden", wc === 0);
+    }
+    const cartBadge = document.getElementById("cartCountBadge");
+    if (cartBadge) {
+      const cc = state.cartItems.reduce((s, item) => s + (Number(item.qty) || 1), 0);
+      cartBadge.textContent = String(cc);
+      cartBadge.classList.toggle("hidden", cc === 0);
+    }
+  }
 
   function isAdminAuthorized() {
     if (state.demoAdmin) return true;
@@ -517,7 +570,7 @@
 
     track.innerHTML = banners.map((b) => `
       <div class="hero-card">
-        <img src="${escapeHtml(formatImageUrl(b.image) || "./assets/hero-festive.jpg")}" alt="${escapeHtml(b.title)}" />
+        <img src="${escapeHtml(formatImageUrl(b.image) || "./assets/hero-festive.jpg")}" alt="${escapeHtml(b.title)}" ${IMG_ERR} />
         <div class="hero-overlay">
           <div class="hero-kicker">${escapeHtml(b.kicker || "New Arrival")}</div>
           <h1 class="hero-title">${escapeHtml(b.title)}</h1>
@@ -547,11 +600,11 @@
     if (!strip) return;
     const items = [...state.categories, "Wholesale"];
     strip.innerHTML = items.map((cat) => {
-      if (cat === "Wholesale") {
-        return `<button type="button" class="cat-bubble" data-quick-cat="Wholesale"><span class="cat-bubble-ring wholesale">BULK</span><span class="cat-bubble-label">Wholesale</span></button>`;
-      }
       const thumb = getCategoryThumb(cat);
-      return `<button type="button" class="cat-bubble" data-quick-cat="${escapeHtml(cat)}">${thumb ? `<span class="cat-bubble-ring"><img src="${escapeHtml(thumb)}" alt="${escapeHtml(cat)}" /></span>` : `<span class="cat-bubble-ring text-ring">${escapeHtml(cat.slice(0, 3))}</span>`}<span class="cat-bubble-label">${escapeHtml(cat)}</span></button>`;
+      if (cat === "Wholesale") {
+        return `<button type="button" class="cat-bubble" data-quick-cat="Wholesale"><span class="cat-bubble-ring wholesale-img"><img src="${escapeHtml(thumb)}" alt="Wholesale & Bulk" ${IMG_ERR} /></span><span class="cat-bubble-label">Wholesale</span></button>`;
+      }
+      return `<button type="button" class="cat-bubble" data-quick-cat="${escapeHtml(cat)}">${thumb ? `<span class="cat-bubble-ring"><img src="${escapeHtml(thumb)}" alt="${escapeHtml(cat)}" ${IMG_ERR} /></span>` : `<span class="cat-bubble-ring text-ring">${escapeHtml(cat.slice(0, 3))}</span>`}<span class="cat-bubble-label">${escapeHtml(cat)}</span></button>`;
     }).join("");
 
     strip.querySelectorAll("[data-quick-cat]").forEach((btn) => {
@@ -559,18 +612,143 @@
     });
   }
 
+  function toggleWishlist(productId) {
+    const exists = state.wishlistIds.includes(productId);
+    state.wishlistIds = exists
+      ? state.wishlistIds.filter((id) => id !== productId)
+      : [productId, ...state.wishlistIds];
+    saveWishlist();
+    showToast(exists ? "Removed from Wishlist" : "Saved to Wishlist ♥");
+    document.querySelectorAll(`[data-wish-toggle="${CSS.escape(productId)}"]`).forEach((btn) => {
+      btn.classList.toggle("active", !exists);
+      btn.setAttribute("aria-pressed", String(!exists));
+    });
+  }
+
+  function addToCart(product, size) {
+    const idx = state.cartItems.findIndex((i) => i.productId === product.id && i.size === size);
+    if (idx >= 0) {
+      state.cartItems[idx].qty = Math.min(10, (Number(state.cartItems[idx].qty) || 1) + 1);
+    } else {
+      state.cartItems.unshift({ productId: product.id, size, qty: 1 });
+    }
+    saveCart();
+    showToast(`${product.code} (${size}) added to Bag ✓`);
+  }
+
+  function openWishlistModal() {
+    const items = state.wishlistIds.map((id) => state.products.find((p) => p.id === id)).filter(Boolean);
+    openModal({
+      title: `My Wishlist (${items.length})`,
+      bodyHtml: items.length
+        ? items.map((p) => `
+            <div class="mini-list-item">
+              <img src="${escapeHtml(formatImageUrl(p.image) || PLACEHOLDER_IMG)}" alt="${escapeHtml(p.title)}" ${IMG_ERR} />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:800;">${escapeHtml(p.title)}</div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);">${escapeHtml(p.code)} &middot; <strong style="color:var(--maroon);">${formatINR(p.price)}</strong></div>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <button type="button" class="btn-outline btn-sm" data-wish-view="${escapeHtml(p.id)}">View</button>
+                  <button type="button" class="btn-danger btn-sm" data-wish-rm="${escapeHtml(p.id)}">Remove</button>
+                </div>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-state"><h3 class="empty-title">No saved items yet</h3><p class="empty-sub">Tap the heart icon on any style to save it here.</p><button type="button" class="btn-primary btn-sm" style="width:auto;padding:0 20px;" data-close-modal>Explore Styles</button></div>`,
+      onMount: (b) => {
+        b.querySelectorAll("[data-wish-view]").forEach((btn) => btn.addEventListener("click", () => {
+          const prod = state.products.find((x) => x.id === btn.dataset.wishView);
+          closeTopModal();
+          if (prod) openProductDetail(prod);
+        }));
+        b.querySelectorAll("[data-wish-rm]").forEach((btn) => btn.addEventListener("click", () => {
+          toggleWishlist(btn.dataset.wishRm);
+          closeTopModal();
+          openWishlistModal();
+        }));
+      }
+    });
+  }
+
+  function openCartModal() {
+    const entries = state.cartItems
+      .map((ci) => ({ ...ci, product: state.products.find((p) => p.id === ci.productId) }))
+      .filter((e) => Boolean(e.product));
+    const subtotal = entries.reduce((sum, e) => sum + e.product.price * (Number(e.qty) || 1), 0);
+
+    openModal({
+      title: `Shopping Bag (${entries.reduce((s, e) => s + (Number(e.qty) || 1), 0)})`,
+      bodyHtml: entries.length
+        ? entries.map((e, idx) => `
+            <div class="mini-list-item">
+              <img src="${escapeHtml(formatImageUrl(e.product.image) || PLACEHOLDER_IMG)}" alt="${escapeHtml(e.product.title)}" ${IMG_ERR} />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:800;">${escapeHtml(e.product.title)}</div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);">${escapeHtml(e.product.code)} &middot; Size <strong>${escapeHtml(e.size)}</strong></div>
+                <div style="font-size:13.5px;font-weight:800;color:var(--maroon);margin-top:2px;">${formatINR(e.product.price * e.qty)}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px;">
+                  <div class="qty-stepper">
+                    <button type="button" data-cart-dec="${idx}" aria-label="Decrease quantity">&minus;</button>
+                    <span>${e.qty}</span>
+                    <button type="button" data-cart-inc="${idx}" aria-label="Increase quantity">+</button>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn-outline btn-sm" data-cart-buy="${idx}">Order</button>
+                    <button type="button" class="btn-danger btn-sm" data-cart-rm="${idx}">&times;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join("") + `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px;font-size:15px;font-weight:800;border-top:1px solid var(--border);margin-top:6px;"><span>Bag Subtotal</span><span style="color:var(--maroon);">${formatINR(subtotal)}</span></div>`
+        : `<div class="empty-state"><h3 class="empty-title">Your Bag is empty</h3><p class="empty-sub">Tap any outfit and hit "Add to Bag" to save it for quick checkout.</p><button type="button" class="btn-primary btn-sm" style="width:auto;padding:0 20px;" data-close-modal>Start Shopping</button></div>`,
+      footerHtml: entries.length
+        ? `<div class="detail-footer-row"><button type="button" class="btn-outline" id="btnClearCart">Clear Bag</button><button type="button" class="btn-primary" id="btnCheckoutFirst">Checkout &bull; ${formatINR(entries[0].product.price)}</button></div>`
+        : "",
+      onMount: (b) => {
+        b.querySelectorAll("[data-cart-dec]").forEach((btn) => btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.cartDec);
+          if (state.cartItems[i].qty > 1) state.cartItems[i].qty -= 1;
+          else state.cartItems.splice(i, 1);
+          saveCart(); closeTopModal(); openCartModal();
+        }));
+        b.querySelectorAll("[data-cart-inc]").forEach((btn) => btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.cartInc);
+          state.cartItems[i].qty = Math.min(10, (state.cartItems[i].qty || 1) + 1);
+          saveCart(); closeTopModal(); openCartModal();
+        }));
+        b.querySelectorAll("[data-cart-rm]").forEach((btn) => btn.addEventListener("click", () => {
+          state.cartItems.splice(Number(btn.dataset.cartRm), 1);
+          saveCart(); closeTopModal(); openCartModal();
+        }));
+        b.querySelectorAll("[data-cart-buy]").forEach((btn) => btn.addEventListener("click", () => {
+          const entry = entries[Number(btn.dataset.cartBuy)];
+          closeTopModal();
+          if (entry && entry.product) openCheckoutModal(entry.product, entry.size);
+        }));
+        const clr = b.querySelector("#btnClearCart");
+        if (clr) clr.addEventListener("click", () => { state.cartItems = []; saveCart(); closeTopModal(); showToast("Bag cleared."); });
+        const chk = b.querySelector("#btnCheckoutFirst");
+        if (chk) chk.addEventListener("click", () => { closeTopModal(); openCheckoutModal(entries[0].product, entries[0].size); });
+      }
+    });
+  }
+
   function productCardHtml(p) {
     const pct = discountPct(p.price, p.mrp);
-    const imgSrc = formatImageUrl(p.image) || "./assets/product-kurti.jpg";
+    const imgSrc = formatImageUrl(p.image) || PLACEHOLDER_IMG;
     const hasVideo = Boolean(formatImageUrl(p.videoUrl));
     const sizesStr = (Array.isArray(p.sizes) ? p.sizes : ALL_SIZES).join(", ");
+    const wished = state.wishlistIds.includes(p.id);
     return `
       <article class="product-card">
         <div class="product-media" data-open-product="${escapeHtml(p.id)}">
-          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title)}" loading="lazy" ${IMG_ERR} />
           <span class="code-chip">${escapeHtml(p.code)}</span>
           ${pct > 0 ? `<span class="discount-chip">${pct}% OFF</span>` : ""}
           ${hasVideo ? `<button type="button" class="video-chip-btn" data-watch-video="${escapeHtml(p.id)}">&#9654; Video</button>` : ""}
+          <button type="button" class="wish-btn ${wished ? "active" : ""}" data-wish-toggle="${escapeHtml(p.id)}" aria-label="Save to Wishlist" aria-pressed="${wished}">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+          </button>
           ${!p.inStock ? `<div class="stock-overlay">Out of Stock</div>` : ""}
         </div>
         <div class="product-body">
@@ -592,6 +770,12 @@
 
   function bindProductCards(container) {
     if (!container) return;
+    container.querySelectorAll("[data-wish-toggle]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleWishlist(btn.dataset.wishToggle);
+      });
+    });
     container.querySelectorAll("[data-watch-video]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -650,6 +834,7 @@
       const u = state.userProfile || {};
       content.innerHTML = `
         <div class="wholesale-card">
+          <img src="./assets/product-wholesale-rack.jpg" alt="Curated Wholesale Fashion Rack" class="wholesale-showcase" ${IMG_ERR} />
           <div class="wholesale-banner">
             <h3>Wholesale &amp; Boutique Bulk Enquiry</h3>
             <p>Direct pricing for boutiques &amp; resellers (min 10 sets). Submit inside ${escapeHtml(state.settings.appName)}.</p>
@@ -746,7 +931,7 @@
       title: `${product.code} • ${product.category}`,
       bodyHtml: `
         <div class="detail-hero">
-          <img src="${escapeHtml(formatImageUrl(product.image) || "./assets/product-kurti.jpg")}" alt="${escapeHtml(product.title)}" />
+          <img src="${escapeHtml(formatImageUrl(product.image) || PLACEHOLDER_IMG)}" alt="${escapeHtml(product.title)}" ${IMG_ERR} />
           ${pct > 0 ? `<span class="discount-chip" style="font-size:11px;padding:5px 9px;">${pct}% OFF</span>` : ""}
           ${hasVideo ? `<button type="button" class="video-chip-btn" id="detailWatchVideo" style="bottom:12px;left:12px;padding:6px 12px;font-size:11px;">&#9654; Watch Real Video</button>` : ""}
         </div>
@@ -768,7 +953,7 @@
         <div class="size-row" id="detailSizeRow">${availableSizes.map((sz) => `<button type="button" class="size-chip ${sz === selectedSize ? "active" : ""}" data-size="${escapeHtml(sz)}">${escapeHtml(sz)}</button>`).join("")}</div>
         <div class="form-hint" id="selectedSizeHint"></div>
       `,
-      footerHtml: `<button type="button" class="btn-primary" id="btnProceedCheckout" ${product.inStock ? "" : "disabled"}>${product.inStock ? `Order Now • ${formatINR(product.price)}` : "Currently Out of Stock"}</button>`,
+      footerHtml: `<div class="detail-footer-row"><button type="button" class="btn-outline" id="btnAddToBag" ${product.inStock ? "" : "disabled"}>Add to Bag</button><button type="button" class="btn-primary" id="btnProceedCheckout" ${product.inStock ? "" : "disabled"}>${product.inStock ? `Order Now • ${formatINR(product.price)}` : "Out of Stock"}</button></div>`,
       onMount: (backdrop) => {
         const update = () => {
           backdrop.querySelectorAll("#detailSizeRow .size-chip").forEach((b) => b.classList.toggle("active", b.dataset.size === selectedSize));
@@ -781,6 +966,8 @@
         backdrop.querySelector("#btnOpenSizeChartDetail").addEventListener("click", () => openSizeChartModal(selectedSize, (picked) => { if (availableSizes.includes(picked)) { selectedSize = picked; update(); } }));
         const vidBtn = backdrop.querySelector("#detailWatchVideo");
         if (vidBtn) vidBtn.addEventListener("click", () => openVideoModal(product));
+        const bagBtn = backdrop.querySelector("#btnAddToBag");
+        if (bagBtn && product.inStock) bagBtn.addEventListener("click", () => { addToCart(product, selectedSize); });
         const ordBtn = backdrop.querySelector("#btnProceedCheckout");
         if (ordBtn && product.inStock) ordBtn.addEventListener("click", () => openCheckoutModal(product, selectedSize));
       }
@@ -799,7 +986,7 @@
       title: "Confirm Order & Pay",
       bodyHtml: `
         <div style="display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:12px;">
-          <img src="${escapeHtml(formatImageUrl(product.image) || "./assets/product-kurti.jpg")}" alt="${escapeHtml(product.title)}" style="width:52px;height:68px;border-radius:8px;object-fit:cover;object-position:top;" />
+          <img src="${escapeHtml(formatImageUrl(product.image) || "./assets/product-kurti.jpg")}" alt="${escapeHtml(product.title)}" style="width:52px;height:68px;border-radius:8px;object-fit:cover;object-position:top;" ${IMG_ERR} />
           <div style="flex:1;min-width:0;">
             <div style="font-size:13px;font-weight:800;">${escapeHtml(product.title)}</div>
             <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;">${escapeHtml(product.code)} &middot; Size <strong>${escapeHtml(size)}</strong> &middot; ${escapeHtml(todayStr)}</div>
@@ -810,7 +997,7 @@
         <!-- Mode A: Direct UPI Intent + QR -->
         <div class="upi-card">
           <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--maroon);">Step 1 &bull; Direct UPI Payment (${formatINR(product.price)})</div>
-          <div class="upi-qr-wrap"><img src="${escapeHtml(qrSrc)}" alt="Admin UPI QR Code" /></div>
+          <div class="upi-qr-wrap"><img src="${escapeHtml(qrSrc)}" alt="Admin UPI QR Code" onerror="this.onerror=null;this.src='./assets/upi-qr.svg';" /></div>
           <div style="font-size:11.5px;color:var(--ink-secondary);">UPI ID:</div>
           <div class="upi-id-row">
             <span class="upi-id-text">${escapeHtml(state.settings.upiId)}</span>
@@ -859,7 +1046,7 @@
         const submitBtn = backdrop.querySelector("#btnSubmitOrder");
         const policyCb = backdrop.querySelector("#policyCheckbox");
 
-        backdrop.querySelector("#btnCopyUpi").addEventListener("click", () => copyText(state.settings.upiId, "UPI ID copied"));
+        backdrop.querySelector("#btnCopyUpi").addEventListener("click", () => copyText(state.settings.upiId, "Copied ✓"));
         policyCb.addEventListener("change", () => { submitBtn.disabled = !policyCb.checked; });
 
         const rzpBtn = backdrop.querySelector("#btnPayRazorpay");
@@ -1033,7 +1220,7 @@
             <span class="status-badge ${statusClass(displayStatus)}">${escapeHtml(displayStatus)}</span>
           </div>
           <div class="order-product-row">
-            <img class="order-thumb" src="${escapeHtml(formatImageUrl(o.productImage) || "./assets/product-kurti.jpg")}" alt="${escapeHtml(o.productTitle)}" />
+            <img class="order-thumb" src="${escapeHtml(formatImageUrl(o.productImage) || PLACEHOLDER_IMG)}" alt="${escapeHtml(o.productTitle)}" ${IMG_ERR} />
             <div class="order-meta">
               <div class="order-prod-title">${escapeHtml(o.productTitle)}</div>
               <div class="order-prod-sub">${escapeHtml(o.productCode)} &middot; Size <strong>${escapeHtml(o.size)}</strong> &middot; <strong>${formatINR(o.price)}</strong></div>
@@ -1080,7 +1267,7 @@
     root.innerHTML = `
       <div class="admin-hero">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <img src="${escapeHtml(formatImageUrl(state.settings.logoUrl) || "./assets/rr-nova-logo.svg")}" alt="Logo" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;padding:2px;" />
+          <img src="${escapeHtml(formatImageUrl(state.settings.logoUrl) || "./assets/rr-nova-logo.svg")}" alt="Logo" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;padding:2px;" onerror="this.onerror=null;this.src='./assets/rr-nova-logo.svg';" />
           <div style="min-width:0;"><h2>${escapeHtml(state.settings.appName)} Admin</h2><p>${escapeHtml((state.userProfile && state.userProfile.email) || "Demo Admin Mode")}</p></div>
         </div>
         <button type="button" class="btn-gold btn-sm" id="btnExitAdmin">Lock</button>
@@ -1164,11 +1351,18 @@
     container.querySelectorAll("[data-reject-oid]").forEach((btn) => btn.addEventListener("click", () => {
       const ord = state.orders.find((x) => x.orderId === btn.dataset.rejectOid);
       if (!ord) return;
-      const reason = window.prompt("Rejection reason:", "Bank payment entry not found");
-      if (reason === null) return;
-      ord.status = "Rejected"; ord.rejectionNote = reason.trim();
-      saveOrders(); if (window.RRNovaCloud) window.RRNovaCloud.syncSaveDoc("orders", ord.orderId, ord);
-      syncAdminVisibility(); renderAdmin(); showToast(`${ord.orderId} Rejected.`);
+      openModal({
+        title: `Reject ${ord.orderId}`,
+        center: true,
+        bodyHtml: `<div class="form-group"><label class="form-label">Rejection Reason</label><textarea class="form-textarea" id="rejectReasonInput" placeholder="e.g. Bank payment entry not found">Bank payment entry not found</textarea></div>`,
+        footerHtml: `<button type="button" class="btn-danger" id="btnConfirmReject" style="width:100%;">Confirm Reject</button>`,
+        onMount: (b) => b.querySelector("#btnConfirmReject").addEventListener("click", () => {
+          ord.status = "Rejected";
+          ord.rejectionNote = String(b.querySelector("#rejectReasonInput").value || "").trim() || "Payment entry not matched";
+          saveOrders(); if (window.RRNovaCloud) window.RRNovaCloud.syncSaveDoc("orders", ord.orderId, ord);
+          closeTopModal(); syncAdminVisibility(); renderAdmin(); showToast(`${ord.orderId} Rejected.`);
+        })
+      });
     }));
     container.querySelectorAll("[data-save-tracking]").forEach((btn) => btn.addEventListener("click", () => {
       const id = btn.dataset.saveTracking;
@@ -1187,7 +1381,7 @@
       state.products.map((p) => `
         <div class="admin-item-card">
           <div class="admin-prod-row">
-            <img src="${escapeHtml(formatImageUrl(p.image) || "./assets/product-kurti.jpg")}" alt="${escapeHtml(p.title)}" />
+            <img src="${escapeHtml(formatImageUrl(p.image) || PLACEHOLDER_IMG)}" alt="${escapeHtml(p.title)}" ${IMG_ERR} />
             <div style="flex:1;min-width:0;">
               <div style="font-size:11px;font-weight:700;color:var(--gold-deep);">${escapeHtml(p.code)} &middot; ${escapeHtml(p.category)}</div>
               <div style="font-size:13.5px;font-weight:800;">${escapeHtml(p.title)}</div>
@@ -1314,7 +1508,7 @@
       <form id="adminSettingsForm" class="admin-item-card">
         <h3 style="margin:0 0 12px;font-size:15px;font-weight:800;color:var(--maroon);">Dynamic Logo &amp; Branding</h3>
         <div class="logo-preview-box">
-          <img id="settingsLogoPreview" src="${escapeHtml(formatImageUrl(s.logoUrl) || "./assets/rr-nova-logo.svg")}" alt="Logo" class="logo-preview-img" />
+          <img id="settingsLogoPreview" src="${escapeHtml(formatImageUrl(s.logoUrl) || "./assets/rr-nova-logo.svg")}" alt="Logo" class="logo-preview-img" onerror="this.onerror=null;this.src='./assets/rr-nova-logo.svg';" />
           <div style="flex:1;min-width:0;">
             <div style="font-size:13px;font-weight:800;">Live Logo Preview</div>
             <div style="font-size:11px;color:var(--ink-muted);margin:2px 0 8px;">Updates Splash, Header, Login &amp; Footer.</div>
@@ -1429,7 +1623,7 @@
       title: "Account & Settings",
       bodyHtml: `
         <div style="text-align:center;margin-bottom:14px;">
-          <img src="${escapeHtml(formatImageUrl(state.settings.logoUrl) || "./assets/rr-nova-logo.svg")}" alt="${escapeHtml(state.settings.appName)}" class="login-hero-logo" />
+          <img src="${escapeHtml(formatImageUrl(state.settings.logoUrl) || "./assets/rr-nova-logo.svg")}" alt="${escapeHtml(state.settings.appName)}" class="login-hero-logo" onerror="this.onerror=null;this.src='./assets/rr-nova-logo.svg';" />
           <div style="font-size:18px;font-weight:800;color:var(--maroon);letter-spacing:0.12em;">${escapeHtml(state.settings.appName)}</div>
           <div style="font-size:11px;color:var(--gold-deep);font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">${escapeHtml(state.settings.tagline)}</div>
         </div>
@@ -1499,6 +1693,8 @@
   function bindEvents() {
     document.querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.nav)));
     document.getElementById("btnBrandHome").addEventListener("click", () => switchTab("home"));
+    document.getElementById("btnOpenWishlist").addEventListener("click", openWishlistModal);
+    document.getElementById("btnOpenCart").addEventListener("click", openCartModal);
     document.getElementById("btnOpenSizeChartHeader").addEventListener("click", () => openSizeChartModal("M"));
     document.getElementById("btnOpenAccount").addEventListener("click", openAccountModal);
     document.getElementById("btnBulkShortcut").addEventListener("click", () => { state.selectedCategory = "Wholesale"; switchTab("categories"); });
@@ -1527,6 +1723,7 @@
     bindEvents();
     applyDynamicBranding();
     syncAdminVisibility();
+    syncHeaderBadges();
     renderHome();
     hideSplashSmoothly();
     if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {

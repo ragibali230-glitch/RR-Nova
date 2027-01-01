@@ -29,10 +29,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -75,8 +81,11 @@ import androidx.compose.ui.window.DialogProperties
 @Composable
 fun ProductDetailDialog(
   product: TrenzoProduct,
+  isWishlisted: Boolean = false,
+  onToggleWishlist: () -> Unit = {},
   onDismiss: () -> Unit,
   onWatchVideo: () -> Unit,
+  onAddToBag: (String) -> Unit,
   onOrderNow: (String) -> Unit
 ) {
   val sizes = product.sizes.ifEmpty { TrenzoDefaults.ALL_SIZES }
@@ -89,7 +98,14 @@ fun ProductDetailDialog(
     Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 24.dp), shape = RoundedCornerShape(22.dp), color = TrenzoColors.Bg) {
       Column {
         Row(modifier = Modifier.fillMaxWidth().background(Color.White).padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-          Text("${product.code} · ${product.category}", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+          Text("${product.code} · ${product.category}", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+          IconButton(onClick = onToggleWishlist, modifier = Modifier.testTag("detail_wishlist_button")) {
+            Icon(
+              imageVector = if (isWishlisted) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+              contentDescription = if (isWishlisted) "Remove from Wishlist" else "Save to Wishlist",
+              tint = if (isWishlisted) TrenzoColors.Maroon else TrenzoColors.Ink
+            )
+          }
           IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = "Close") }
         }
         HorizontalDivider(color = TrenzoColors.Border)
@@ -157,14 +173,26 @@ fun ProductDetailDialog(
           }
         }
         HorizontalDivider(color = TrenzoColors.Border)
-        Box(modifier = Modifier.fillMaxWidth().background(Color.White).padding(14.dp)) {
+        Row(
+          modifier = Modifier.fillMaxWidth().background(Color.White).padding(14.dp),
+          horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+          OutlinedButton(
+            onClick = { onAddToBag(selectedSize) },
+            enabled = product.inStock,
+            modifier = Modifier.weight(0.9f).heightIn(min = 48.dp).testTag("add_to_bag_button"),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.5.dp, if (product.inStock) TrenzoColors.Maroon else TrenzoColors.Border)
+          ) {
+            Text("Add to Bag", color = if (product.inStock) TrenzoColors.Maroon else TrenzoColors.InkMuted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1)
+          }
           Button(
             onClick = { onOrderNow(selectedSize) },
             enabled = product.inStock,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("order_now_button"),
+            modifier = Modifier.weight(1.25f).heightIn(min = 48.dp).testTag("order_now_button"),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Maroon)
-          ) { Text(if (product.inStock) "Order Now · ${TrenzoDefaults.formatInr(product.price)}" else "Currently Out of Stock", fontWeight = FontWeight.ExtraBold, fontSize = 14.5.sp) }
+          ) { Text(if (product.inStock) "Order · ${TrenzoDefaults.formatInr(product.price)}" else "Out of Stock", fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, maxLines = 1) }
         }
       }
     }
@@ -569,6 +597,184 @@ fun ProductEditorDialog(
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Maroon)
           ) { Text(if (isEdit) "Save Changes" else "Add to Store", fontWeight = FontWeight.Bold) }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun WishlistDialog(
+  products: List<TrenzoProduct>,
+  onOpenProduct: (TrenzoProduct) -> Unit,
+  onRemoveWishlist: (String) -> Unit,
+  onAddToBag: (TrenzoProduct) -> Unit,
+  onDismiss: () -> Unit
+) {
+  Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 28.dp), shape = RoundedCornerShape(22.dp), color = TrenzoColors.Bg) {
+      Column {
+        Row(modifier = Modifier.fillMaxWidth().background(Color.White).padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+          Text("My Wishlist (${products.size})", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+          IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = "Close") }
+        }
+        HorizontalDivider(color = TrenzoColors.Border)
+        if (products.isEmpty()) {
+          Column(modifier = Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = TrenzoColors.Maroon, modifier = Modifier.size(36.dp))
+            Spacer(Modifier.height(8.dp))
+            Text("Your Wishlist is empty", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text("Tap the heart icon on any style to save it for later.", fontSize = 12.sp, color = TrenzoColors.InkSecondary, textAlign = TextAlign.Center)
+          }
+        } else {
+          Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            products.forEach { p ->
+              Surface(shape = RoundedCornerShape(14.dp), color = Color.White, border = BorderStroke(1.dp, TrenzoColors.Border), modifier = Modifier.fillMaxWidth().clickable { onOpenProduct(p) }) {
+                Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                  TrenzoImage(source = p.image, contentDescription = p.title, modifier = Modifier.size(width = 58.dp, height = 76.dp).clip(RoundedCornerShape(10.dp)))
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(p.code, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TrenzoColors.GoldDeep)
+                    Text(p.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                    Text(TrenzoDefaults.formatInr(p.price), fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon)
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                      if (p.inStock) {
+                        Button(
+                          onClick = { onAddToBag(p) },
+                          colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Maroon),
+                          shape = RoundedCornerShape(8.dp),
+                          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                          modifier = Modifier.heightIn(min = 36.dp)
+                        ) { Text("Add to Bag", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                      }
+                      TextButton(onClick = { onRemoveWishlist(p.id) }) {
+                        Text("Remove", fontSize = 11.sp, color = TrenzoColors.Danger, fontWeight = FontWeight.Bold)
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun CartDialog(
+  cartItems: List<CartItem>,
+  products: List<TrenzoProduct>,
+  onUpdateQty: (Int, Int) -> Unit,
+  onRemoveItem: (Int) -> Unit,
+  onCheckoutFirst: (TrenzoProduct, String) -> Unit,
+  onDismiss: () -> Unit
+) {
+  val enriched = remember(cartItems, products) {
+    cartItems.mapIndexedNotNull { idx, item ->
+      val p = products.find { it.id == item.productId } ?: return@mapIndexedNotNull null
+      Triple(idx, item, p)
+    }
+  }
+  val total = remember(enriched) { enriched.sumOf { (_, item, p) -> p.price * item.qty } }
+
+  Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 28.dp), shape = RoundedCornerShape(22.dp), color = TrenzoColors.Bg) {
+      Column {
+        Row(modifier = Modifier.fillMaxWidth().background(Color.White).padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+          Text("Shopping Bag (${cartItems.sumOf { it.qty }})", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+          IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = "Close") }
+        }
+        HorizontalDivider(color = TrenzoColors.Border)
+        if (enriched.isEmpty()) {
+          Column(modifier = Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Outlined.ShoppingBag, contentDescription = null, tint = TrenzoColors.Maroon, modifier = Modifier.size(36.dp))
+            Spacer(Modifier.height(8.dp))
+            Text("Your Bag is empty", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text("Add styles with your preferred size to checkout anytime.", fontSize = 12.sp, color = TrenzoColors.InkSecondary, textAlign = TextAlign.Center)
+          }
+        } else {
+          Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            enriched.forEach { (idx, item, p) ->
+              Surface(shape = RoundedCornerShape(14.dp), color = Color.White, border = BorderStroke(1.dp, TrenzoColors.Border), modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                  TrenzoImage(source = p.image, contentDescription = p.title, modifier = Modifier.size(width = 58.dp, height = 76.dp).clip(RoundedCornerShape(10.dp)))
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(p.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                    Text("${p.code} · Size ${item.size}", fontSize = 11.sp, color = TrenzoColors.InkSecondary)
+                    Text(TrenzoDefaults.formatInr(p.price * item.qty), fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                      IconButton(onClick = { onUpdateQty(idx, -1) }) {
+                        Icon(Icons.Default.Remove, contentDescription = "Decrease quantity", tint = TrenzoColors.Maroon)
+                      }
+                      Text("${item.qty}", fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp)
+                      IconButton(onClick = { onUpdateQty(idx, 1) }) {
+                        Icon(Icons.Default.Add, contentDescription = "Increase quantity", tint = TrenzoColors.Maroon)
+                      }
+                      Spacer(Modifier.weight(1f))
+                      IconButton(onClick = { onRemoveItem(idx) }) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = "Remove item", tint = TrenzoColors.Danger)
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          HorizontalDivider(color = TrenzoColors.Border)
+          Column(modifier = Modifier.fillMaxWidth().background(Color.White).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+              Text("Bag Total", fontWeight = FontWeight.Bold, color = TrenzoColors.InkSecondary)
+              Text(TrenzoDefaults.formatInr(total), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = TrenzoColors.Maroon)
+            }
+            val first = enriched.first()
+            Button(
+              onClick = { onCheckoutFirst(first.third, first.second.size) },
+              modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("bag_checkout_button"),
+              shape = RoundedCornerShape(12.dp),
+              colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Maroon)
+            ) {
+              Text("Proceed to Prepaid Checkout (${first.third.code})", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun RejectOrderDialog(
+  orderId: String,
+  onConfirm: (String) -> Unit,
+  onDismiss: () -> Unit
+) {
+  var reason by remember { mutableStateOf("Payment entry could not be matched") }
+  Dialog(onDismissRequest = onDismiss) {
+    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, TrenzoColors.Border)) {
+      Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Reject Order $orderId", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = TrenzoColors.Danger)
+        Text("Provide a brief reason shown to the customer in My Orders.", fontSize = 12.sp, color = TrenzoColors.InkSecondary)
+        OutlinedTextField(
+          value = reason,
+          onValueChange = { reason = it },
+          label = { Text("Rejection Reason") },
+          modifier = Modifier.fillMaxWidth().testTag("reject_reason_input"),
+          minLines = 2
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+          OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(10.dp)) {
+            Text("Cancel", color = TrenzoColors.Ink, fontWeight = FontWeight.Bold)
+          }
+          Button(
+            onClick = { onConfirm(reason.trim().ifBlank { "Payment entry could not be matched" }) },
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("confirm_reject_button"),
+            shape = RoundedCornerShape(10.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Danger)
+          ) {
+            Text("Reject", fontWeight = FontWeight.Bold)
+          }
         }
       }
     }

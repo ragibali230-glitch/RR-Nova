@@ -35,7 +35,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -97,10 +99,7 @@ private suspend fun loadTrenzoBitmap(context: Context, rawSource: String): Bitma
         source.startsWith("https://") || source.startsWith("http://") -> {
           URL(source).openStream().use { BitmapFactory.decodeStream(it) }
         }
-        else -> {
-          val path = "pwa/assets/product-kurti.jpg"
-          context.assets.open(path).use { BitmapFactory.decodeStream(it) }
-        }
+        else -> null
       }
     }.getOrNull()
     if (bmp != null) TrenzoBitmapCache.put(source, bmp)
@@ -166,7 +165,7 @@ fun SplashScreenOverlay(settings: StoreSettings) {
       .fillMaxSize()
       .background(
         Brush.radialGradient(
-          colors = listOf(Color(0xFF6B1322), Color(0xFF28070D), Color(0xFF12080A))
+          colors = listOf(Color(0xFF4E0E23), Color(0xFF3B0A1A), Color(0xFF16040A))
         )
       ),
     contentAlignment = Alignment.Center
@@ -181,8 +180,8 @@ fun SplashScreenOverlay(settings: StoreSettings) {
             .background(
               Brush.radialGradient(
                 colors = listOf(
-                  TrenzoColors.GoldLight.copy(alpha = glowAlpha),
-                  TrenzoColors.Gold.copy(alpha = glowAlpha * 0.28f),
+                  Color(0xFFF5D76E).copy(alpha = glowAlpha),
+                  TrenzoColors.Gold.copy(alpha = glowAlpha * 0.3f),
                   Color.Transparent
                 )
               )
@@ -190,9 +189,9 @@ fun SplashScreenOverlay(settings: StoreSettings) {
         )
         Surface(
           shape = RoundedCornerShape(28.dp),
-          color = Color(0xFF570E17),
-          border = BorderStroke(1.5.dp, TrenzoColors.GoldLight.copy(alpha = 0.7f)),
-          shadowElevation = 14.dp,
+          color = Color(0xFF3B0A1A),
+          border = BorderStroke(1.5.dp, Color(0xFFF5D76E).copy(alpha = 0.78f)),
+          shadowElevation = 16.dp,
           modifier = Modifier.size(104.dp)
         ) {
           BrandLogo(
@@ -238,7 +237,8 @@ fun TrenzoImage(
   source: String,
   contentDescription: String,
   modifier: Modifier = Modifier,
-  contentScale: ContentScale = ContentScale.Crop
+  contentScale: ContentScale = ContentScale.Crop,
+  alignment: Alignment = Alignment.TopCenter
 ) {
   val context = LocalContext.current
   val bitmap: ImageBitmap? by produceState<ImageBitmap?>(initialValue = null, source) {
@@ -251,10 +251,25 @@ fun TrenzoImage(
       bitmap = img,
       contentDescription = contentDescription,
       modifier = modifier,
-      contentScale = contentScale
+      contentScale = contentScale,
+      alignment = alignment
     )
   } else {
-    Box(modifier = modifier.background(TrenzoColors.SurfaceAlt))
+    Box(
+      modifier = modifier.background(
+        Brush.linearGradient(listOf(Color(0xFF3B0A1A), Color(0xFF240610)))
+      ),
+      contentAlignment = Alignment.Center
+    ) {
+      Text(
+        text = "RR",
+        color = Color(0xFFF5D76E).copy(alpha = 0.78f),
+        fontFamily = FontFamily.Serif,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 18.sp,
+        letterSpacing = 2.sp
+      )
+    }
   }
 }
 
@@ -339,6 +354,8 @@ fun ProductCard(
   product: TrenzoProduct,
   onClick: () -> Unit,
   onWatchVideo: () -> Unit,
+  isWishlisted: Boolean = false,
+  onToggleWishlist: (() -> Unit)? = null,
   modifier: Modifier = Modifier
 ) {
   val pct = TrenzoDefaults.discountPercent(product.price, product.mrp)
@@ -362,7 +379,8 @@ fun ProductCard(
         TrenzoImage(
           source = product.image,
           contentDescription = product.title,
-          modifier = Modifier.fillMaxSize()
+          modifier = Modifier.fillMaxSize(),
+          alignment = Alignment.TopCenter
         )
         Surface(
           modifier = Modifier
@@ -379,10 +397,35 @@ fun ProductCard(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
           )
         }
-        if (pct > 0) {
-          Surface(
+        if (onToggleWishlist != null) {
+          IconButton(
+            onClick = onToggleWishlist,
             modifier = Modifier
               .align(Alignment.TopEnd)
+              .padding(2.dp)
+              .testTag("wishlist_btn_${product.code}")
+          ) {
+            Surface(
+              shape = CircleShape,
+              color = Color.White.copy(alpha = 0.92f),
+              shadowElevation = 2.dp,
+              modifier = Modifier.size(32.dp)
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(
+                  imageVector = if (isWishlisted) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                  contentDescription = if (isWishlisted) "Remove from Wishlist" else "Add to Wishlist",
+                  tint = if (isWishlisted) TrenzoColors.Maroon else TrenzoColors.Ink,
+                  modifier = Modifier.size(17.dp)
+                )
+              }
+            }
+          }
+        }
+        if (pct > 0 && product.inStock) {
+          Surface(
+            modifier = Modifier
+              .align(Alignment.BottomEnd)
               .padding(8.dp),
             shape = RoundedCornerShape(6.dp),
             color = TrenzoColors.Gold

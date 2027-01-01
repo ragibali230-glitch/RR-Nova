@@ -7,7 +7,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FAF7F2",
-  "theme_color": "#64101F",
+  "theme_color": "#3B0A1A",
   "categories": ["shopping", "lifestyle", "fashion"],
   "icons": [
     {

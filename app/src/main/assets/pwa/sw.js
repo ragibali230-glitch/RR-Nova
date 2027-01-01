@@ -1,4 +1,4 @@
-const CACHE_NAME = "rrnova-pwa-v3";
+const CACHE_NAME = "rrnova-pwa-v4";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const PRECACHE_ASSETS = [
   "./app.js",
   "./manifest.json",
   "./assets/rr-nova-logo.svg",
+  "./assets/product-placeholder.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/hero-festive.jpg",
@@ -17,6 +18,11 @@ const PRECACHE_ASSETS = [
   "./assets/product-dupatta.jpg",
   "./assets/product-nighty.jpg",
   "./assets/product-festive-set.jpg",
+  "./assets/product-tshirt-oversized.jpg",
+  "./assets/product-tshirt-maroon.jpg",
+  "./assets/product-trousers-pleated.jpg",
+  "./assets/product-trousers-cargo.jpg",
+  "./assets/product-wholesale-rack.jpg",
   "./assets/upi-qr.svg"
 ];
 

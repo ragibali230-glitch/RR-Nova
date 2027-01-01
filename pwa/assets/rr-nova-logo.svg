@@ -1,31 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="RR Nova Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RR Nova Luxury Monogram Logo">
   <defs>
-    <linearGradient id="rrBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6B1222" />
-      <stop offset="100%" stop-color="#480914" />
+    <radialGradient id="bgObsidian" cx="50%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#581128" />
+      <stop offset="52%" stop-color="#3B0A1A" />
+      <stop offset="100%" stop-color="#19040B" />
+    </radialGradient>
+    <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5D76E" />
+      <stop offset="28%" stop-color="#D4AF37" />
+      <stop offset="58%" stop-color="#FCE79D" />
+      <stop offset="82%" stop-color="#B88B1E" />
+      <stop offset="100%" stop-color="#F5D76E" />
     </linearGradient>
-    <linearGradient id="rrGold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F0D78C" />
+    <linearGradient id="goldSoft" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2BD" />
       <stop offset="50%" stop-color="#D4AF37" />
-      <stop offset="100%" stop-color="#B08722" />
+      <stop offset="100%" stop-color="#9A7116" />
     </linearGradient>
+    <linearGradient id="starGleam" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="45%" stop-color="#FBE69A" />
+      <stop offset="100%" stop-color="#D4AF37" />
+    </linearGradient>
+    <filter id="goldShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#120207" flood-opacity="0.65" />
+    </filter>
   </defs>
-  <!-- Crisp Rounded Emblem -->
-  <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#rrBg)" />
-  <rect x="9" y="9" width="102" height="102" rx="22" fill="none" stroke="url(#rrGold)" stroke-width="2" stroke-opacity="0.55" />
 
-  <!-- Interlocking RR Monogram -->
-  <g fill="none" stroke="url(#rrGold)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
-    <!-- First R -->
-    <path d="M27 86 V36 H46 C55.5 36 61.5 41.5 61.5 49.5 C61.5 57.5 55.5 63 46 63 H27" />
-    <path d="M44 63 L60 86" />
-    <!-- Interlocking Second R -->
-    <path d="M56 86 V42 H73.5 C82.5 42 88.5 47 88.5 54.5 C88.5 62 82.5 67 73.5 67 H56" stroke="#FAF7F2" stroke-width="11" stroke-opacity="0.08" />
-    <path d="M56 86 V42 H73.5 C82.5 42 88.5 47 88.5 54.5 C88.5 62 82.5 67 73.5 67 H56" />
-    <path d="M72 67 L89 86" />
+  <!-- Deep Obsidian-Maroon Rounded App Icon Base -->
+  <rect x="0" y="0" width="512" height="512" rx="108" fill="url(#bgObsidian)" />
+
+  <!-- Outer Geometric Diamond-Hex Shield Ring -->
+  <g filter="url(#goldShadow)">
+    <polygon
+      points="256,38 444,146 444,366 256,474 68,366 68,146"
+      fill="#470D20"
+      fill-opacity="0.55"
+      stroke="url(#goldMetal)"
+      stroke-width="11"
+      stroke-linejoin="miter"
+    />
+    <!-- Inner Precision Diamond Facet Frame -->
+    <polygon
+      points="256,60 424,158 424,354 256,452 88,354 88,158"
+      fill="none"
+      stroke="url(#goldSoft)"
+      stroke-width="3"
+      stroke-opacity="0.72"
+      stroke-linejoin="miter"
+    />
+    <!-- Top & Bottom Diamond Accents -->
+    <polygon points="256,22 270,38 256,54 242,38" fill="url(#starGleam)" />
+    <polygon points="256,458 270,474 256,490 242,474" fill="url(#starGleam)" />
   </g>
 
-  <!-- Nova Star / Sparkle Accent -->
-  <path d="M92 18 L94.9 26.1 L103 29 L94.9 31.9 L92 40 L89.1 31.9 L81 29 L89.1 26.1 Z" fill="url(#rrGold)" />
-  <circle cx="92" cy="29" r="1.8" fill="#FFFDF5" />
+  <!-- Crisp 4-Point Nova Star in Upper Negative Space -->
+  <g filter="url(#goldShadow)">
+    <path
+      d="M256 96 L267 131 L302 142 L267 153 L256 188 L245 153 L210 142 L245 131 Z"
+      fill="url(#starGleam)"
+    />
+    <circle cx="256" cy="142" r="4.5" fill="#FFFFFF" />
+  </g>
+
+  <!-- Perfectly Centered Architectural Double-R ("RR") Monogram -->
+  <g filter="url(#goldShadow)">
+    <!-- Left R -->
+    <path
+      d="M142 212
+         H209
+         C235 212 249 226 249 249
+         C249 268 238 281 221 285
+         L250 344
+         H219
+         L192 288
+         H168
+         V344
+         H142
+         Z
+         M168 236
+         V265
+         H205
+         C217 265 223 259 223 250
+         C223 241 217 236 205 236
+         Z"
+      fill="url(#goldMetal)"
+      fill-rule="evenodd"
+    />
+
+    <!-- Right R -->
+    <path
+      d="M266 212
+         H333
+         C359 212 373 226 373 249
+         C373 268 362 281 345 285
+         L374 344
+         H343
+         L316 288
+         H292
+         V344
+         H266
+         Z
+         M292 236
+         V265
+         H329
+         C341 265 347 259 347 250
+         C347 241 341 236 329 236
+         Z"
+      fill="url(#goldMetal)"
+      fill-rule="evenodd"
+    />
+
+    <!-- Center Hairline Gold Divider Bar -->
+    <rect x="255" y="218" width="2.5" height="120" rx="1.25" fill="url(#starGleam)" opacity="0.55" />
+
+    <!-- Elegant Diamond-Flanked Accent Rules -->
+    <line x1="176" y1="378" x2="232" y2="378" stroke="url(#goldSoft)" stroke-width="2.5" stroke-opacity="0.75" />
+    <polygon points="256,369 265,378 256,387 247,378" fill="url(#starGleam)" />
+    <line x1="280" y1="378" x2="336" y2="378" stroke="url(#goldSoft)" stroke-width="2.5" stroke-opacity="0.75" />
+
+    <text
+      x="256"
+      y="412"
+      text-anchor="middle"
+      font-family="Georgia, 'Times New Roman', serif"
+      font-size="22"
+      font-weight="700"
+      letter-spacing="8"
+      fill="url(#starGleam)"
+    >NOVA</text>
+  </g>
 </svg>

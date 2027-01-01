@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.ShoppingBag
@@ -73,6 +74,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.trenzo.AdminScreen
 import com.example.trenzo.BrandLogo
+import com.example.trenzo.CartDialog
 import com.example.trenzo.CategoriesScreen
 import com.example.trenzo.CheckoutDialog
 import com.example.trenzo.FullscreenProofDialog
@@ -90,13 +92,14 @@ import com.example.trenzo.TrenzoProduct
 import com.example.trenzo.TrenzoTab
 import com.example.trenzo.TrenzoTheme
 import com.example.trenzo.TrenzoViewModel
+import com.example.trenzo.WishlistDialog
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#64101F")),
+      statusBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#3B0A1A")),
       navigationBarStyle = SystemBarStyle.light(AndroidColor.parseColor("#FFFFFF"), AndroidColor.parseColor("#FFFFFF"))
     )
     setContent {
@@ -119,6 +122,8 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
   var placedOrder by remember { mutableStateOf<TrenzoOrder?>(null) }
   var showSettings by remember { mutableStateOf(false) }
   var showSizeChart by remember { mutableStateOf(false) }
+  var showWishlist by remember { mutableStateOf(false) }
+  var showCart by remember { mutableStateOf(false) }
   var proofOrder by remember { mutableStateOf<TrenzoOrder?>(null) }
   var editingProduct by remember { mutableStateOf<TrenzoProduct?>(null) }
   var showAddProduct by remember { mutableStateOf(false) }
@@ -182,6 +187,16 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
               }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
+              IconButton(onClick = { showWishlist = true }, modifier = Modifier.testTag("open_wishlist_button")) {
+                BadgedBox(badge = { if (state.wishlistCount > 0) Badge(containerColor = TrenzoColors.Maroon) { Text("${state.wishlistCount}", color = Color.White, fontSize = 9.sp) } }) {
+                  Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Wishlist", tint = TrenzoColors.Ink)
+                }
+              }
+              IconButton(onClick = { showCart = true }, modifier = Modifier.testTag("open_cart_button")) {
+                BadgedBox(badge = { if (state.cartCount > 0) Badge(containerColor = TrenzoColors.Gold) { Text("${state.cartCount}", color = Color(0xFF1A1205), fontSize = 9.sp, fontWeight = FontWeight.Bold) } }) {
+                  Icon(Icons.Outlined.ShoppingBag, contentDescription = "Shopping Bag", tint = TrenzoColors.Ink)
+                }
+              }
               IconButton(onClick = { showSizeChart = true }, modifier = Modifier.testTag("size_chart_button")) {
                 Icon(Icons.Default.Straighten, contentDescription = "Size Chart", tint = TrenzoColors.Ink)
               }
@@ -263,13 +278,15 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
           onSearchChange = vm::setSearchQuery,
           onCategoryJump = { cat -> vm.setCategory(cat); vm.setTab(TrenzoTab.CATEGORIES) },
           onOpenProduct = { selectedProduct = it },
-          onWatchVideo = openVideo
+          onWatchVideo = openVideo,
+          onToggleWishlist = vm::toggleWishlist
         )
         TrenzoTab.CATEGORIES -> CategoriesScreen(
           state = state,
           onSelectCategory = vm::setCategory,
           onOpenProduct = { selectedProduct = it },
           onWatchVideo = openVideo,
+          onToggleWishlist = vm::toggleWishlist,
           onSubmitEnquiry = vm::submitEnquiry
         )
         TrenzoTab.ORDERS -> OrdersScreen(
@@ -304,12 +321,15 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
   selectedProduct?.let { prod ->
     ProductDetailDialog(
       product = prod,
+      isWishlisted = state.wishlistIds.contains(prod.id),
+      onToggleWishlist = { vm.toggleWishlist(prod.id) },
       onDismiss = { selectedProduct = null },
       onWatchVideo = {
         val url = prod.videoUrl.trim()
         if (url.startsWith("https://") || url.startsWith("http://")) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         else vm.showToast("No video URL set for ${prod.code}.")
       },
+      onAddToBag = { sz -> vm.addToCart(prod, sz); selectedProduct = null },
       onOrderNow = { sz -> selectedProduct = null; checkoutTarget = prod to sz }
     )
   }
@@ -321,7 +341,7 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
       userProfile = state.userProfile,
       settings = state.settings,
       upiIntentUrl = vm.buildUpiIntentUrl(prod.price, "Order ${prod.code}"),
-      onCopyUpi = { upi -> clipboard.setText(AnnotatedString(upi)); vm.showToast("UPI ID copied: $upi") },
+      onCopyUpi = { upi -> clipboard.setText(AnnotatedString(upi)); vm.showToast("Copied ✓") },
       onOpenUpiApp = { url ->
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
           .onFailure { vm.showToast("No UPI app detected — scan QR or copy UPI ID.") }
@@ -360,6 +380,28 @@ fun RRNovaAppRoot(vm: TrenzoViewModel = viewModel()) {
       onToggleDemoAdmin = vm::setDemoAdmin,
       onResetCatalog = vm::resetCatalog,
       onDismiss = { showSettings = false }
+    )
+  }
+
+  if (showWishlist) {
+    val wishedProducts = state.products.filter { state.wishlistIds.contains(it.id) }
+    WishlistDialog(
+      products = wishedProducts,
+      onOpenProduct = { showWishlist = false; selectedProduct = it },
+      onRemoveWishlist = vm::toggleWishlist,
+      onAddToBag = { p -> vm.addToCart(p, p.sizes.firstOrNull() ?: "M") },
+      onDismiss = { showWishlist = false }
+    )
+  }
+
+  if (showCart) {
+    CartDialog(
+      cartItems = state.cartItems,
+      products = state.products,
+      onUpdateQty = vm::updateCartQty,
+      onRemoveItem = vm::removeCartItem,
+      onCheckoutFirst = { prod, sz -> showCart = false; checkoutTarget = prod to sz },
+      onDismiss = { showCart = false }
     )
   }
 

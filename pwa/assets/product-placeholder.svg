@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="RR Nova Fashion Preview Placeholder">
+  <defs>
+    <linearGradient id="phBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF7F2" />
+      <stop offset="100%" stop-color="#EDE4D8" />
+    </linearGradient>
+    <linearGradient id="phGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5D76E" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#A87E1E" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#phBg)" />
+  <polygon points="300,252 396,308 396,420 300,476 204,420 204,308" fill="#3B0A1A" stroke="url(#phGold)" stroke-width="6" />
+  <path d="M300 286 L306 306 L326 312 L306 318 L300 338 L294 318 L274 312 L294 306 Z" fill="#F5D76E" />
+  <text x="300" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="64" font-weight="800" fill="url(#phGold)" letter-spacing="4">RR</text>
+  <text x="300" y="424" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#F5E0A3" letter-spacing="6">NOVA</text>
+  <text x="300" y="532" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#64101F" letter-spacing="2">IMAGE UNAVAILABLE</text>
+  <text x="300" y="560" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#827971">RR Nova Curated Collection</text>
+</svg>

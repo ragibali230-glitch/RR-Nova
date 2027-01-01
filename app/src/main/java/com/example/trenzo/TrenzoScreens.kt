@@ -91,7 +91,8 @@ fun HomeScreen(
   onSearchChange: (String) -> Unit,
   onCategoryJump: (String) -> Unit,
   onOpenProduct: (TrenzoProduct) -> Unit,
-  onWatchVideo: (TrenzoProduct) -> Unit
+  onWatchVideo: (TrenzoProduct) -> Unit,
+  onToggleWishlist: (String) -> Unit = {}
 ) {
   val filtered = remember(state.products, state.searchQuery) {
     val q = state.searchQuery.trim().lowercase()
@@ -255,7 +256,14 @@ fun HomeScreen(
       items(chunked) { rowItems ->
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
           rowItems.forEach { prod ->
-            ProductCard(product = prod, onClick = { onOpenProduct(prod) }, onWatchVideo = { onWatchVideo(prod) }, modifier = Modifier.weight(1f))
+            ProductCard(
+              product = prod,
+              onClick = { onOpenProduct(prod) },
+              onWatchVideo = { onWatchVideo(prod) },
+              isWishlisted = state.wishlistIds.contains(prod.id),
+              onToggleWishlist = { onToggleWishlist(prod.id) },
+              modifier = Modifier.weight(1f)
+            )
           }
           if (rowItems.size == 1) Spacer(Modifier.weight(1f))
         }
@@ -279,6 +287,7 @@ fun CategoriesScreen(
   onSelectCategory: (String) -> Unit,
   onOpenProduct: (TrenzoProduct) -> Unit,
   onWatchVideo: (TrenzoProduct) -> Unit,
+  onToggleWishlist: (String) -> Unit = {},
   onSubmitEnquiry: (String, String, Int, String, String) -> Unit
 ) {
   val allTabs = remember(state.categories) { listOf("All") + state.categories + "Wholesale" }
@@ -325,7 +334,14 @@ fun CategoriesScreen(
       items(chunked) { rowItems ->
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
           rowItems.forEach { prod ->
-            ProductCard(product = prod, onClick = { onOpenProduct(prod) }, onWatchVideo = { onWatchVideo(prod) }, modifier = Modifier.weight(1f))
+            ProductCard(
+              product = prod,
+              onClick = { onOpenProduct(prod) },
+              onWatchVideo = { onWatchVideo(prod) },
+              isWishlisted = state.wishlistIds.contains(prod.id),
+              onToggleWishlist = { onToggleWishlist(prod.id) },
+              modifier = Modifier.weight(1f)
+            )
           }
           if (rowItems.size == 1) Spacer(Modifier.weight(1f))
         }
@@ -345,6 +361,12 @@ private fun WholesaleEnquiryCard(categories: List<String>, user: UserProfile?, o
 
   Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = TrenzoColors.Surface), border = BorderStroke(1.dp, TrenzoColors.Border)) {
     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      TrenzoImage(
+        source = "./assets/product-wholesale-rack.jpg",
+        contentDescription = "Curated Wholesale Fashion Rack",
+        modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)),
+        alignment = Alignment.Center
+      )
       Surface(shape = RoundedCornerShape(12.dp), color = TrenzoColors.GoldSoft, border = BorderStroke(1.dp, TrenzoColors.GoldLight)) {
         Column(modifier = Modifier.padding(12.dp)) {
           Text("Wholesale & Boutique Bulk Enquiry", fontSize = 15.5.sp, fontWeight = FontWeight.ExtraBold, color = TrenzoColors.Maroon)
@@ -758,7 +780,16 @@ private fun AdminOrderCard(
   var trackingId by remember(order.trackingId) { mutableStateOf(order.trackingId) }
   var trackingUrl by remember(order.trackingUrl) { mutableStateOf(order.trackingUrl) }
   var courierMenu by remember { mutableStateOf(false) }
+  var showRejectDialog by remember { mutableStateOf(false) }
   val proofBmp = remember(order.screenshotBase64) { decodeBase64Bitmap(order.screenshotBase64)?.asImageBitmap() }
+
+  if (showRejectDialog) {
+    RejectOrderDialog(
+      orderId = order.orderId,
+      onConfirm = { reason -> showRejectDialog = false; onSetStatus("Rejected", reason) },
+      onDismiss = { showRejectDialog = false }
+    )
+  }
 
   Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = TrenzoColors.Surface), border = BorderStroke(1.dp, TrenzoColors.Border)) {
     Column(modifier = Modifier.padding(12.dp)) {
@@ -799,7 +830,7 @@ private fun AdminOrderCard(
         Button(onClick = { onSetStatus("Confirmed", "") }, modifier = Modifier.weight(1.4f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Success), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
           Text("Approve / Verify Paid ✓", fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        Button(onClick = { onSetStatus("Rejected", "Payment entry could not be matched") }, modifier = Modifier.weight(0.8f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Danger), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
+        Button(onClick = { showRejectDialog = true }, modifier = Modifier.weight(0.8f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Danger), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
           Text("Reject", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Button(onClick = { onSetStatus("Packed", "") }, modifier = Modifier.weight(0.8f), colors = ButtonDefaults.buttonColors(containerColor = TrenzoColors.Gold, contentColor = Color(0xFF1A1205)), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp), shape = RoundedCornerShape(8.dp)) {
