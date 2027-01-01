@@ -1,0 +1,6 @@
+{
+  "name": "RR Nova",
+  "description": "Mobile-first e-commerce shopping app and GitHub Pages-ready PWA by Ragib Rehan featuring dynamic branding, user accounts, unlimited categories and products, 100% in-app prepaid UPI checkout, live tracking, and full admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

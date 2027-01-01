@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" role="img" aria-label="RR Nova UPI QR Code Placeholder">
+  <rect width="280" height="280" rx="20" fill="#FFFFFF" stroke="#E7DDD0" stroke-width="2"/>
+  <rect x="14" y="14" width="252" height="252" rx="14" fill="#FAF7F2" stroke="#D8C8B4" stroke-dasharray="6 5" stroke-width="1.5"/>
+
+  <rect x="30" y="30" width="60" height="60" rx="6" fill="#64101F"/>
+  <rect x="40" y="40" width="40" height="40" rx="3" fill="#FFFFFF"/>
+  <rect x="48" y="48" width="24" height="24" rx="2" fill="#171413"/>
+
+  <rect x="190" y="30" width="60" height="60" rx="6" fill="#64101F"/>
+  <rect x="200" y="40" width="40" height="40" rx="3" fill="#FFFFFF"/>
+  <rect x="208" y="48" width="24" height="24" rx="2" fill="#171413"/>
+
+  <rect x="30" y="190" width="60" height="60" rx="6" fill="#64101F"/>
+  <rect x="40" y="200" width="40" height="40" rx="3" fill="#FFFFFF"/>
+  <rect x="48" y="208" width="24" height="24" rx="2" fill="#171413"/>
+
+  <g fill="#171413">
+    <rect x="108" y="32" width="12" height="12" rx="2"/>
+    <rect x="132" y="32" width="12" height="12" rx="2"/>
+    <rect x="156" y="44" width="12" height="12" rx="2"/>
+    <rect x="108" y="56" width="12" height="12" rx="2"/>
+    <rect x="144" y="68" width="12" height="12" rx="2"/>
+    <rect x="168" y="68" width="12" height="12" rx="2"/>
+    <rect x="32" y="108" width="12" height="12" rx="2"/>
+    <rect x="56" y="108" width="12" height="12" rx="2"/>
+    <rect x="80" y="120" width="12" height="12" rx="2"/>
+    <rect x="32" y="132" width="12" height="12" rx="2"/>
+    <rect x="68" y="144" width="12" height="12" rx="2"/>
+    <rect x="44" y="162" width="12" height="12" rx="2"/>
+    <rect x="192" y="108" width="12" height="12" rx="2"/>
+    <rect x="216" y="108" width="12" height="12" rx="2"/>
+    <rect x="236" y="128" width="12" height="12" rx="2"/>
+    <rect x="192" y="144" width="12" height="12" rx="2"/>
+    <rect x="216" y="156" width="12" height="12" rx="2"/>
+    <rect x="200" y="180" width="12" height="12" rx="2"/>
+    <rect x="224" y="180" width="12" height="12" rx="2"/>
+    <rect x="108" y="192" width="12" height="12" rx="2"/>
+    <rect x="132" y="204" width="12" height="12" rx="2"/>
+    <rect x="156" y="192" width="12" height="12" rx="2"/>
+    <rect x="180" y="208" width="12" height="12" rx="2"/>
+    <rect x="108" y="220" width="12" height="12" rx="2"/>
+    <rect x="144" y="228" width="12" height="12" rx="2"/>
+    <rect x="168" y="232" width="12" height="12" rx="2"/>
+    <rect x="212" y="216" width="12" height="12" rx="2"/>
+    <rect x="236" y="232" width="12" height="12" rx="2"/>
+    <rect x="204" y="236" width="12" height="12" rx="2"/>
+  </g>
+
+  <rect x="104" y="104" width="72" height="72" rx="14" fill="#64101F" stroke="#DFC07A" stroke-width="3"/>
+  <text x="140" y="138" text-anchor="middle" fill="#F0D78C" font-family="Georgia, serif" font-size="22" font-weight="700" letter-spacing="2">RR</text>
+  <text x="140" y="156" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.6">NOVA UPI</text>
+</svg>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RR Nova — by Ragib Rehan</title>
+  <meta name="description" content="RR Nova by Ragib Rehan — Curated fashion & lifestyle shopping app with user accounts, unlimited categories and products, 100% in-app prepaid UPI checkout, and live order tracking." />
+  <meta name="theme-color" content="#64101F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RR Nova" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/rr-nova-logo.svg" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Announcement Bar -->
+    <div class="promo-strip" id="promoStrip">
+      <span>RR Nova Festive Edit</span> &nbsp;•&nbsp; 100% Prepaid In-App Checkout &nbsp;•&nbsp; Pan-India Shipping
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="app-header">
+      <button class="brand-group" id="btnBrandHome" type="button" aria-label="Home">
+        <img src="./assets/rr-nova-logo.svg" alt="RR Nova Logo" class="brand-mark js-brand-logo" style="object-fit:contain;" />
+        <div>
+          <div class="brand-name js-brand-name">RR Nova</div>
+          <div class="brand-tagline js-brand-tagline">by Ragib Rehan</div>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btnInstallPwa" type="button" aria-label="Install App" hidden>
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnOpenSizeChartHeader" type="button" aria-label="Size Chart" title="Size Chart">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 7H3v10h18V7z" />
+            <path d="M7 7v4M11 7v2.5M15 7v4M19 7v2.5" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnOpenAccount" type="button" aria-label="Account and Settings" title="Account & Settings">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c1.8-4 14.2-4 16 0" />
+          </svg>
+          <span class="badge-dot hidden" id="adminActiveDot"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main App Content -->
+    <main class="app-main">
+      <!-- HOME TAB -->
+      <section id="tab-home" class="tab-panel active" aria-label="Home">
+        <div class="search-bar-wrap">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input type="search" id="homeSearchInput" placeholder="Search Kurtis, T-Shirts, Suits or Code (e.g. RRN-101)" autocomplete="off" />
+            <button type="button" class="search-clear hidden" id="homeSearchClear" aria-label="Clear search">&times;</button>
+          </div>
+        </div>
+
+        <div class="hero-section">
+          <div class="hero-track" id="heroTrack"></div>
+          <div class="hero-dots" id="heroDots"></div>
+        </div>
+
+        <div class="trust-strip">
+          <div class="trust-item">
+            <div class="trust-title">Quality Checked</div>
+            <div class="trust-sub">Real Fabric Look</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-title">Direct UPI Pay</div>
+            <div class="trust-sub">Zero Extra Fees</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-title">Live Tracking</div>
+            <div class="trust-sub">In-App Updates</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <h2 class="section-title">Shop by <span class="accent">Category</span></h2>
+            <button type="button" class="section-link" data-nav="categories">View All &rsaquo;</button>
+          </div>
+          <div class="cat-strip" id="homeCategoryStrip"></div>
+        </div>
+
+        <div class="offer-banner">
+          <div>
+            <div class="offer-eyebrow">New Arrivals &amp; Bulk Deals</div>
+            <div class="offer-title">Up to 45% Off Festive Sets</div>
+            <div class="offer-sub">Direct boutique &amp; wholesale rates inside.</div>
+          </div>
+          <button type="button" class="offer-btn" id="btnBulkShortcut">Bulk Rates</button>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <h2 class="section-title" id="homeGridHeading">Trending <span class="accent">Now</span></h2>
+            <span style="font-size:12px;color:var(--ink-muted);font-weight:600;" id="homeProductCount"></span>
+          </div>
+          <div class="product-grid" id="homeProductGrid"></div>
+        </div>
+
+        <footer class="app-footer">
+          <img src="./assets/rr-nova-logo.svg" alt="RR Nova Logo" class="footer-logo js-brand-logo" />
+          <div><strong class="js-brand-name">RR Nova</strong> &middot; <span class="js-brand-tagline">by Ragib Rehan</span></div>
+          <div>100% In-App Prepaid Store &middot; All orders verified &amp; tracked inside the app.</div>
+        </footer>
+      </section>
+
+      <!-- CATEGORIES TAB -->
+      <section id="tab-categories" class="tab-panel" aria-label="Categories">
+        <div class="section">
+          <div class="section-head">
+            <h2 class="section-title">Explore <span class="accent">Collections</span></h2>
+          </div>
+          <div class="pill-row" id="categoryPills"></div>
+          <div id="categoryContent"></div>
+        </div>
+      </section>
+
+      <!-- ORDERS TAB -->
+      <section id="tab-orders" class="tab-panel" aria-label="Orders">
+        <div class="section">
+          <div class="section-head">
+            <h2 class="section-title">My <span class="accent">Orders</span></h2>
+            <span style="font-size:12px;color:var(--ink-muted);font-weight:600;" id="ordersCountLabel"></span>
+          </div>
+          <div id="userProfileBanner"></div>
+          <div id="ordersList"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB (COMPLETELY HIDDEN FROM REGULAR USERS) -->
+      <section id="tab-admin" class="tab-panel hidden" aria-label="Admin Panel">
+        <div class="section" id="adminPanelRoot"></div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Primary Navigation">
+      <button type="button" class="nav-item active" data-nav="home">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+          </svg>
+        </span>
+        <span>Home</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="categories">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span>Categories</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="orders">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 2h12l2 5v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7l2-5z" />
+            <path d="M4 7h16" />
+            <path d="M9 11a3 3 0 0 0 6 0" />
+          </svg>
+          <span class="nav-badge hidden" id="ordersNavBadge">0</span>
+        </span>
+        <span>Orders</span>
+      </button>
+
+      <button type="button" class="nav-item hidden" id="navAdminTab" data-nav="admin">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span class="nav-badge hidden" id="adminPendingBadge">0</span>
+        </span>
+        <span>Admin</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./firebase-config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
